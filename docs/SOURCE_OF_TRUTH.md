@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-08 from starting commit `eb2ab9998f3f8797d63ec384d3e7958029d78c21`
-> on `agent/0.2b-candidate-registration`. This file is a concise routing summary. The
+> Audited 2026-08-08 from starting commit `f97df0f00f0f19a59f52165088738bdd1a1e4697`
+> on `agent/0.2b-candidate-feasibility-audit`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -171,12 +171,13 @@ candidate, and current source rejects held-out and `all` execution before seed
 selection. The current development lifecycle suite remains an auditable
 development contract whose selected C2 result is not a 0.2B acceptance.
 
-Useful work remains possible without violating the evidence restrictions:
-selecting and registering one candidate against the accepted immutable
-development contract, later semantic/unit verification, and ordinary
-non-evaluation tests. No new qualification or balance conclusion is valid
-until a candidate completes the frozen development stages and a genuinely
-fresh held-out partition is independently held and used for one-time
+Useful work remains possible without violating the evidence restrictions, but
+the immediate next task is governance/design work: resolve the D76 Stage 3
+qualification-only authority boundary before registering another candidate.
+Only after that decision may a candidate registration and later semantic/unit
+verification be considered. No new qualification or balance conclusion is
+valid until a candidate completes the frozen development stages and a
+genuinely fresh held-out partition is independently held and used for one-time
 confirmation. The spent partition, AB2 result, grid-beta outcomes and 0.2D
 factual reports cannot supply that evidence.
 
@@ -190,11 +191,22 @@ registration is superseded by D78; no replacement candidate is currently
 registered for protocol evaluation, and no fixture or simulator behavior
 changed.
 
+D79 records the held-out-blind feasibility audit required by D78 in
+[`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
+armour-band family is Stage 2-feasible in permitted development evidence, but
+AB2 is frozen/permanently ineligible and no exact replacement constants are
+supported. The linear family is also not a defensible exact candidate from the
+allowed evidence. Verdict B leaves exact constants underdetermined without
+prohibited search or new frozen development execution. D26's guarded-fixture
+integrity arithmetic also shows that qualification-only changes cannot create
+destruction in that fixture; the pooled D76 Stage 3 vector for an eligible
+candidate remains unestablished. No candidate was proposed or executed.
+
 ### 0.2E status and current definition
 
 The historical plan defines 0.2E as baseline-versus-redesign adaptation
 evaluation with held-out confirmation, overfitting detection and confidence
-reporting. D61, D73, D75-D78 leave it not started; the historical dependency
+reporting. D61, D73, D75-D79 leave it not started; the historical dependency
 from 0.2D does not automatically authorize it, and the plan is not a
 sufficient current implementation contract.
 
@@ -222,15 +234,14 @@ expansion.
 
 ### Recommended ordering
 
-0.2B returns to a feasibility/design-audit stage. No replacement candidate is
-registered for protocol evaluation, and candidate execution, benchmark
-execution and held-out confirmation are postponed. The next task is
-**to perform a held-out-blind replacement-candidate feasibility/design audit
-against the frozen D76 protocol, without registering or executing a
-candidate**. That audit must compare only the already-supported linear and
-armour-band model families using permitted pre-held-out development/analytical
-evidence and must reject any candidate already known to fail a frozen gate.
-It must not begin 0.2E.
+0.2B remains at a feasibility/design-audit boundary. No replacement candidate
+is registered for protocol evaluation, and candidate execution, benchmark
+execution and held-out confirmation are postponed. D79's exactly one next task
+is **to accept one governance decision or ADR amendment resolving whether the
+D76 Stage 3 whole-combat rules are hard gates for qualification-only 0.2B
+candidate acceptance, before any replacement candidate is registered or
+executed**. That task must not change D76, simulator semantics or fixture bytes
+until its decision is accepted, and must not begin 0.2E.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
@@ -246,7 +257,7 @@ authorization.
 - Preserve the closed 0.2D fixture, runner and report contracts. Any future
   evaluation or runtime expansion requires a new reviewed decision; the
   accepted 0.2D boundaries are in ADR-004, the frozen selection document and
-  decisions D61-D78.
+  decisions D61-D79.
 - Keep the grid beta explicitly selected and internal while gathering only
   governed evidence. Any broader grid use, default migration or public play
   requires a new review/decision; the existing beta approval is not such
@@ -284,7 +295,7 @@ authorization.
 - Do not tune from forbidden evidence or change a frozen fixture in place;
   semantic fixture changes require a new fixture version.
 - Prefer the current source/tests over stale summaries. In particular, the
-  latest D61-D78 decision entries and the code supersede older phase snapshots.
+  latest D61-D79 decision entries and the code supersede older phase snapshots.
 
 ## Confirmed documentation discrepancies
 
@@ -292,11 +303,11 @@ These are recorded rather than silently reconciled:
 
 - The top of [`README.md`](../README.md) still labels the project Prototype 0.1
   and says 0.2 is planned. Its body documents work through the earlier 0.2C
-  governance stage, but not the current 0.2D D61-D78 work. The source and latest
+  governance stage, but not the current 0.2D D61-D79 work. The source and latest
   decision entries establish the newer implementation state.
 - The 0.2D section in [`docs/PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md`](PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md)
   still describes only Phase 0/Phase 1 and says fixtures/runner are absent;
-  D64-D78 and the source show six fixtures, Bulwark migration, successor v2,
+  D64-D79 and the source show six fixtures, Bulwark migration, successor v2,
   the Phase 4 runner and the Phase 5 report are present.
 - [`docs/RULESET.md`](RULESET.md) retains the earlier v1 prose, including the
   old critical/component wording and binary component description. The running
@@ -324,6 +335,13 @@ These are recorded rather than silently reconciled:
   `git diff --check` passed. The full Vitest suite was not run because it
   includes prohibited benchmark, readiness, beta and opponent-suite
   evaluation surfaces.
+- D79 verification: the documentation/context review, `npm.cmd run check`,
+  changed-document Prettier check and `git diff --check` passed. The required
+  repository-wide lint command was run with 120-second and 300-second
+  allowances but timed out without diagnostics. Repository-wide
+  `format:check` reports only the pre-existing untouched `AGENTS.md` issue;
+  all changed documents pass the targeted formatter check. No full tests or
+  evaluation surface was invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.

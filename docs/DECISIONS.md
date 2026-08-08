@@ -1,5 +1,76 @@
 # Decisions
 
+## D79: Held-out-blind 0.2B replacement-candidate feasibility audit (2026-08-08)
+
+The documentation-only audit required by D78 was performed from clean starting
+commit `f97df0f00f0f19a59f52165088738bdd1a1e4697` on branch
+`agent/0.2b-candidate-feasibility-audit`. It used only the frozen D76
+`component-lifecycle-development-v1` contract, ADR-005, D75-D78,
+development-only C1/C2/AB2 evidence, pre-held-out analytical impact
+distributions and source semantics. D31 quantitative held-out results were not
+used; D31/D32 supplied only the governance facts that AB2 is rejected and
+permanently ineligible and that the original held-out partition is spent. No
+0.2D, grid, readiness, operational, provider, benchmark or held-out result
+was used.
+
+The audit compared exactly the existing `linear-component-impact` and
+`armour-band-component-impact` families. The armour-band family is feasible at
+the Stage 2 lifecycle level: its historical AB2 development run passed the
+revised lifecycle gates, including guarded/unguarded resistance `64/0`,
+representative-light terminal incidence `58.8%`, all hard first-round terminal
+rates `0%` and maximum suite component-terminal share `52.98%`. AB2 itself is
+not a candidate: it is frozen and permanently ineligible. The linear family
+has supported semantics, but C2 is known to fail guarded healthy-to-damaged
+progression and the permitted evidence does not support new exact constants.
+
+D26 provides an analytic fixture limitation: in the guarded Bulwark C1 run,
+all successful hits dealt the one-point minimum and 20 rounds could remove at
+most 20 integrity from a fighter starting at 150, so qualification-only changes
+cannot create structural destruction there. The allowed records do not provide
+a complete pooled D76 Stage 3 vector for an eligible replacement candidate.
+Consequently, the Stage 3 gates are not established by the permitted evidence
+for a new candidate, even though the pooled destruction question is not proved
+mathematically impossible from the guarded member alone.
+
+The historical authority issue is recorded explicitly. D26-D27 separated
+qualification-only lifecycle acceptance from whole-combat objectives; ADR-005
+and later D76 made whole-combat acceptance a separate Stage 3 with frozen hard
+rules. D76 remains the current contract. Its qualification-only feasibility
+boundary is unresolved and must not be silently weakened or reinterpreted.
+
+**Decision B:** the armour-band family is Stage 2-feasible, but exact
+replacement constants are underdetermined without prohibited search or new
+frozen development execution. No candidate or constants are proposed.
+
+### Continue/postpone decision
+
+The exactly one next task is:
+
+> **Accept one governance decision or ADR amendment resolving whether the D76
+> Stage 3 whole-combat rules are hard gates for qualification-only 0.2B
+> candidate acceptance, before any replacement candidate is registered or
+> executed.**
+
+The task must leave D76, simulator semantics, fixture bytes, seed-bank custody
+and the spent held-out partition unchanged until that decision is accepted. It
+must not begin 0.2E or reopen 0.2D.
+
+Status:
+
+```
+0.2B replacement-candidate feasibility:
+VERDICT B; EXACT CONSTANTS UNDERDETERMINED; NO CANDIDATE PROPOSED
+
+C2:
+EXPERIMENTAL DEFAULT; UNCHANGED
+
+AB2:
+FROZEN; PERMANENTLY INELIGIBLE FOR DEFAULT PROMOTION
+
+Next task:
+GOVERNANCE DECISION ON D76 STAGE 3 QUALIFICATION-ONLY AUTHORITY
+```
+
 ## D78: Reject the unexecuted D77 candidate registration (2026-08-08)
 
 Independent pre-execution review rejects D77's registration of
