@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-08 from starting commit `f97df0f00f0f19a59f52165088738bdd1a1e4697`
-> on `agent/0.2b-candidate-feasibility-audit`. This file is a concise routing summary. The
+> Audited 2026-08-09 from starting commit `e027c213b0be61bc72cf71774d3cc07646084900`
+> on `agent/0.2b-feasibility-provenance-correction`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -200,13 +200,17 @@ allowed evidence. Verdict B leaves exact constants underdetermined without
 prohibited search or new frozen development execution. D26's guarded-fixture
 integrity arithmetic also shows that qualification-only changes cannot create
 destruction in that fixture; the pooled D76 Stage 3 vector for an eligible
-candidate remains unestablished. No candidate was proposed or executed.
+candidate remains unestablished. D80 clarifies that historical development-only
+C1/C2/AB2 benchmark results were permitted evidence; no new benchmark was run,
+and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
+readiness/beta, operational or provider evidence was used for candidate tuning
+or qualification conclusions. No candidate was proposed or executed.
 
 ### 0.2E status and current definition
 
 The historical plan defines 0.2E as baseline-versus-redesign adaptation
 evaluation with held-out confirmation, overfitting detection and confidence
-reporting. D61, D73, D75-D79 leave it not started; the historical dependency
+reporting. D61, D73, D75-D80 leave it not started; the historical dependency
 from 0.2D does not automatically authorize it, and the plan is not a
 sufficient current implementation contract.
 
@@ -257,7 +261,7 @@ authorization.
 - Preserve the closed 0.2D fixture, runner and report contracts. Any future
   evaluation or runtime expansion requires a new reviewed decision; the
   accepted 0.2D boundaries are in ADR-004, the frozen selection document and
-  decisions D61-D79.
+  decisions D61-D80.
 - Keep the grid beta explicitly selected and internal while gathering only
   governed evidence. Any broader grid use, default migration or public play
   requires a new review/decision; the existing beta approval is not such
@@ -275,9 +279,9 @@ authorization.
 - No general grid cross-opponent matrix runner is authorized by ADR-004; the
   current 0.2D runner is legacy-only. The bounded grid beta is not a substitute
   for that runner.
-- No provider calls, adaptation, learning between matches, benchmark/held-out/
-  `all` access, AB2 optimization, or use of GRID-BETA-001-005 outcomes for
-  fixture tuning or balance claims.
+- No provider calls, adaptation, learning between matches or new benchmark
+  execution; no held-out/`all` access, AB2 optimization, or use of
+  GRID-BETA-001-005 outcomes for fixture tuning or balance claims.
 - The older public-roadmap features in `FUTURE_BUILDS.md` remain deferred until
   the deterministic local loop and its governance justify them.
 
@@ -295,7 +299,7 @@ authorization.
 - Do not tune from forbidden evidence or change a frozen fixture in place;
   semantic fixture changes require a new fixture version.
 - Prefer the current source/tests over stale summaries. In particular, the
-  latest D61-D79 decision entries and the code supersede older phase snapshots.
+  latest D61-D80 decision entries and the code supersede older phase snapshots.
 
 ## Confirmed documentation discrepancies
 
@@ -303,11 +307,11 @@ These are recorded rather than silently reconciled:
 
 - The top of [`README.md`](../README.md) still labels the project Prototype 0.1
   and says 0.2 is planned. Its body documents work through the earlier 0.2C
-  governance stage, but not the current 0.2D D61-D79 work. The source and latest
+  governance stage, but not the current 0.2D D61-D80 work. The source and latest
   decision entries establish the newer implementation state.
 - The 0.2D section in [`docs/PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md`](PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md)
   still describes only Phase 0/Phase 1 and says fixtures/runner are absent;
-  D64-D79 and the source show six fixtures, Bulwark migration, successor v2,
+  D64-D80 and the source show six fixtures, Bulwark migration, successor v2,
   the Phase 4 runner and the Phase 5 report are present.
 - [`docs/RULESET.md`](RULESET.md) retains the earlier v1 prose, including the
   old critical/component wording and binary component description. The running
@@ -342,6 +346,9 @@ These are recorded rather than silently reconciled:
   `format:check` reports only the pre-existing untouched `AGENTS.md` issue;
   all changed documents pass the targeted formatter check. No full tests or
   evaluation surface was invoked.
+- D80 verification: `npm.cmd run check`, `npm.cmd run lint`, the changed-
+  document Prettier check and `git diff --check` passed. No tests or evaluation
+  surface was invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.

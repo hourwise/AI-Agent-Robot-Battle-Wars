@@ -1,5 +1,24 @@
 # Decisions
 
+## D80: Clarify D79 feasibility-audit provenance (2026-08-09)
+
+Independent review identified imprecise provenance wording in D79 and in the
+feasibility-audit document. D79's substantive **Decision B** remains accepted:
+the armour-band family is Stage 2-feasible, but exact replacement constants
+remain underdetermined. D79's Stage 2 analysis, Stage 3 analysis and exactly
+one next task remain unchanged.
+
+The phrase that no “benchmark result” was used was imprecise. Historical
+development-only C1/C2/AB2 benchmark results were explicitly within the
+permitted evidence set for the held-out-blind audit. No new benchmark was run
+for D79 or this correction. No D31 quantitative held-out evidence was used,
+and no spent held-out/`all`, 0.2D, grid readiness/beta, operational or provider
+evidence was used for candidate tuning or qualification conclusions.
+
+This is a provenance clarification only. It does not register or execute a
+candidate, change D76, alter any simulator/fixture/seed/protocol bytes or
+begin the D76 Stage 3 governance task.
+
 ## D79: Held-out-blind 0.2B replacement-candidate feasibility audit (2026-08-08)
 
 The documentation-only audit required by D78 was performed from clean starting
