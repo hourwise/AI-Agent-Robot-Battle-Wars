@@ -1,78 +1,83 @@
 # Active Task
 
-## D87 0.2B S1 V2 development evaluation - complete
+## D88 0.2B S1 pre-held-out freeze audit and custody handoff package - complete
 
 Audit date: 2026-08-09<br>
-Starting commit: `ec1dc50f457d8e33e7fe5853df7bfb14a72f62b3`<br>
-Branch: `agent/0.2b-s1-v2-development-evaluation`
+Starting commit: `77090e130f549022d52268b55bcc1218c0c75b01`<br>
+Branch: `agent/0.2b-pre-heldout-freeze-audit`
 
 ## Scope and acceptance boundary
 
-Execute the single frozen V2 development evaluation of S1 under the accepted
-protocol. No held-out execution, tuning, threshold change, fixture/seed/
-protocol change, source change, or historical lifecycle CLI execution was
-authorised.
+Perform the governance-only pre-held-out freeze audit for S1 and determine
+whether the ADR-005 fresh-held-out custody/commitment handoff is eligible. Do
+not generate, request, access, infer, reconstruct or execute fresh held-out
+evidence. Do not invoke an evaluator, benchmark, lifecycle suite, held-out or
+`all` path, readiness, beta, opponent suite, provider/grid evaluation or 0.2E.
+Do not edit production source, tests, fixtures, seeds, candidate code,
+thresholds or protocol implementation.
 
 ## Work completed
 
-The canonical adapter was invoked exactly once with the default frozen
-request. The complete validated report is persisted byte-for-byte at
-`docs/evidence/0.2b/s1-v2-development-report.json`; the human-readable render
-is at `docs/evidence/0.2b/s1-v2-development-report.txt`.
+The committed D87 machine report was read directly and revalidated through
+`validateV2DevelopmentReport()` with status `valid` and no errors. The JSON is
+1,421,301 bytes with SHA-256
+`0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef`; its
+deterministic report checksum is `93ec18446d27a13f`. The committed 918-byte
+human-readable report has SHA-256
+`399832d4d1810afd4929c1ef917c9ef4c1311deca4cffea2b1e6ca1b22cec2d9` and is
+byte-identical to pure renderer output.
 
-Report checksum: `93ec18446d27a13f`. Contract and report integrity are valid.
-The report records 480 simulations: 240 hard, 80 guarded, 80 unguarded, 80
-representative-light, 80 Glass diagnostic, and 80 forward plus 80 swapped
-asymmetric diagnostic simulations. Stage 2 is PASS. Stage 3 is reported as
-diagnostic and does not alter qualification.
+Frozen identities are candidate
+`component-impact-armour-band-replacement-v1` / `a5bc28b5d95e34c0`, model
+`armour-band-component-impact`, armour factor `0.20`, minimum impact `0`,
+bands `17/20`, `15/18`, `13/15`, `12/13`; protocol
+`component-lifecycle-development-v2` v2 / `f92aece1c65d9134`; suite
+`component-lifecycle-v1` / `ffc11deb47e6049f`; simulator `0.2.0`; ruleset
+`0.2.0`; catalogue `1`; seed commitment `34bdc7c8a17efc3d`; and D87 commit
+`77090e130f549022d52268b55bcc1218c0c75b01`.
 
-All Stage 2 member and suite gates passed. Hard metrics were: guarded 61
-qualifying hits, 33 healthy-to-damaged transitions, 26 resisted transitions,
-0.025 terminal-disable incidence; unguarded 60, 54, 0, 0.075 respectively;
-representative-light 207, 151, 0 resisted transitions, 0.5875
-terminal-disable incidence, and 0 first-round terminal disables. The hard-suite
-damaged-to-disabled count was 64 and component-terminal dominance was 0.5
-(32 mobility, 32 weapon, 0 utility).
+D87 contains 480 total and 240 hard simulations. All five member identities,
+canonical order, expected/actual counts and outcome/report checksums match.
+Contract/report integrity is valid. Every Stage 2 member and suite gate is
+PASS; D87 Stage 2 remains PASS.
 
-Stage 3 hard-only diagnostics over 240 simulations were: draw rate
-0.1208333333 (out-of-range), destruction rate 0.0208333333 (out-of-range),
-immobilisation rate 0.125 (out-of-range), judges rate 0.8541666667
-(out-of-range), any-finish-method rate 0.8541666667 (out-of-range), average
-rounds 19.0458333333 (out-of-range), round-cap incidence 0.8666666667
-(out-of-range), and component dominance 0.5 (pass). Final integrity was
-finite: average A 105.4125, average B 105.7958333333, difference
--0.3833333333. Asymmetric coverage passed exactly at 80 forward and 80
-swapped simulations.
+Stage 3 facts are frozen without reinterpretation: draw
+`0.12083333333333333`, destruction `0.020833333333333332`, immobilisation
+`0.125`, judges `0.8541666666666666`, maximum single finish method
+`0.8541666666666666`, average rounds `19.045833333333334`, and round-cap
+incidence `0.8666666666666667` are out-of-range; component dominance is `0.5`
+and pass. Final integrity is finite: A `105.4125`, B `105.79583333333333`,
+difference `-0.38333333333333997`. Asymmetric coverage is 80 forward and 80
+swapped and pass. Under D81/V2 these are required diagnostics/objectives, not
+Stage 2 gates; they do not reverse D87 PASS and remain later whole-combat/
+balance blockers. No tuning recommendation is made.
 
-Glass diagnostic facts: 80 simulations, outcome checksum
-`b45c830a22c3b53a`, report checksum `64f0e226837fa6ed`, destruction 0.7125,
-immobilisation 0.2375, judges 0.05, terminal-disable incidence 0.7125,
-average rounds 7.925, 68 disabled transitions, and 36 mobility / 32 weapon /
-0 utility disables. Asymmetric diagnostic facts: 160 simulations, outcome
-checksum `49d658b194df3ef6`, report checksum `f54280d32b41ad58`, 79 fighter-A
-wins, 81 fighter-B wins, 0 draws, destruction 0.7375, immobilisation 0.2375,
-judges 0.025, terminal-disable incidence 0.74375, average rounds 8.95625,
-133 disabled transitions, and 73 mobility / 60 weapon / 0 utility disables;
-forward and swapped coverage both passed at 80.
+## D88 outcome
 
-Member outcome/report checksums: guarded
-`959160d769826109` / `7840763ce58ed873`; unguarded
-`605602a1b7b88fa1` / `882ea61e6fdb9368`; representative-light
-`604a3a4741ea4c45` / `781ea466043fed0e`; Glass
-`b45c830a22c3b53a` / `64f0e226837fa6ed`; asymmetric
-`49d658b194df3ef6` / `f54280d32b41ad58`.
+**BLOCKED.** ADR-005/D75 and D81/V2 freeze the candidate, development gates,
+Stage 3 categories/threshold comparisons, custody firewall, one-time/spent
+semantics and release principles, but do not freeze the fresh-held-out
+confirmation contract's sample size, member/role coverage, held-out
+denominators, exact pass/fail/indeterminate gate set/application, or complete
+released aggregate report schema. The development counts cannot be silently
+reused as held-out criteria. This is a material ambiguity, so no custody
+package or held-out bank was created.
+
+Custodian fields remain
+`UNASSIGNED_BY_INDEPENDENT_CUSTODIAN`: opaque bank ID, partition schema
+version, generation-protocol version, partition counts and role/member
+identities, ordered-payload HMAC-SHA-256 commitment, and custodian attestation.
 
 ## Verification
 
-The evaluation report was validated before serialization and rendering.
-Post-run checks: `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier on
-the changed evidence/docs, and `git diff --check`. No held-out execution or
-source change occurred after the result existed.
+The existing D87 report was validated and hashed without execution. Required
+post-run checks: `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier and
+`git diff --check`.
 
 ## Remaining work and deviations
 
-D84 remains PASS. D87 records Stage 2 PASS but does not promote S1 to the
-default. The exact next task is: perform the independent pre-held-out freeze
-audit of S1, V2 and the accepted development report, and prepare the ADR-005
-fresh held-out custody/commitment package without generating or accessing
-held-out evidence.
+No fresh-held-out custody package exists because D88 is BLOCKED. The exact one
+corrective governance task is: **define and accept the missing fresh-held-out
+confirmation contract—sample size, member/role coverage, denominators, exact
+pass/fail/indeterminate gates and released aggregate report schema—under
+ADR-005/D81 authority, without generating or accessing held-out material.**

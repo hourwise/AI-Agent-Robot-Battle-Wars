@@ -211,7 +211,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D86 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D88 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -252,11 +252,11 @@ The selected proposal is
 `f92aece1c65d9134`. Its bands are exposed `17/20`, light `15/18`, protected
 `13/15`, heavy `12/13`. It is materially distinct from AB2 on the encountered
 heavy band and does not reproduce C2's guarded heavy predicate collapse, but
-no Stage 2 gate is claimed to pass. D83 registered it without development
-evaluation and D84 passed Stage 1 semantic/unit verification; it remains
-dormant and requires the exactly one next task: **execute the single frozen V2
-development evaluation of S1, assess all Stage 2 hard gates, and emit all
-required Stage 3 factual diagnostics, with no held-out execution**.
+no Stage 2 gate was claimed to pass before execution. D83 registered it and D84
+passed Stage 1 semantic/unit verification. D87 then recorded the single frozen
+V2 development evaluation: Stage 2 PASS, 480 total simulations and 240 hard
+simulations, with the complete report and diagnostics committed under
+`docs/evidence/0.2b/`. S1 remains dormant and is not the default.
 
 D83 registers `component-impact-armour-band-replacement-v1` with model
 `armour-band-component-impact`, checksum `a5bc28b5d95e34c0`, and bands exposed
@@ -275,9 +275,8 @@ frozen impact formula, qualification-before-selection, healthy-to-damaged-to-
 disabled lifecycle, reinforced-drive guard behavior, complete reducer event
 facts, match-record/factual-report schema acceptance, and replay consumption
 of persisted facts. C1/C2/AB2 identities and checksums remain unchanged, C2
-remains the explicit default, and unknown IDs fail closed. Stage 2 rates,
-lifecycle incidence and development qualification were not calculated or
-claimed; S1 remains unevaluated against Stage 2 and dormant by default.
+remains the explicit default, and unknown IDs fail closed. D87 is the accepted
+development evaluation record; S1 remains dormant and is not the default.
 
 D85 freezes the pre-execution V2 development evaluation/report harness. It
 binds the exact V2 contract `component-lifecycle-development-v2`, version
@@ -315,8 +314,37 @@ request, suite/checksum and competitor/member identities before seed access,
 then uses only the development partition, explicit S1, canonical member order,
 forward-then-swapped execution and existing benchmark/audit primitives. Mock
 dependencies cover the adapter boundary; no real execution occurred. D85's
-historical text is not rewritten, and the corrected D86 source remains a
-proposed freeze pending independent review.
+historical text is not rewritten. D87 is the accepted development evidence
+record bound to this corrected harness.
+
+D87's committed report revalidates with report checksum
+`93ec18446d27a13f` and JSON file SHA-256
+`0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef`.
+It binds candidate `component-impact-armour-band-replacement-v1` /
+`a5bc28b5d95e34c0`, protocol `component-lifecycle-development-v2` v2 /
+`f92aece1c65d9134`, suite `component-lifecycle-v1` /
+`ffc11deb47e6049f`, seed commitment `34bdc7c8a17efc3d`, and D87 commit
+`77090e130f549022d52268b55bcc1218c0c75b01`. Contract/report integrity and all
+Stage 2 gates are valid/pass. Stage 3 is diagnostic only: draw
+`0.12083333333333333`, destruction `0.020833333333333332`, immobilisation
+`0.125`, judges `0.8541666666666666`, any-finish-method
+`0.8541666666666666`, average rounds `19.045833333333334`, and round-cap
+incidence `0.8666666666666667` are out-of-range; component dominance is `0.5`
+and pass. Final integrity is finite (A `105.4125`, B `105.79583333333333`,
+difference `-0.38333333333333997`) and asymmetric coverage is 80 forward/80
+swapped and pass. These remain authoritative whole-combat objectives and later
+milestone blockers; they do not reverse Stage 2 PASS and are not tuning inputs.
+
+D88 blocks fresh-held-out handoff. ADR-005/D75 and D81/V2 freeze the candidate,
+development gates, Stage 3 categories/threshold comparisons, custody firewall,
+one-time/spent semantics and release principles, but do not freeze the fresh
+confirmation contract's sample size, member/role coverage, held-out
+denominators, exact pass/fail/indeterminate gate set/application, or complete
+released aggregate report schema. The development counts cannot be silently
+reused for held-out confirmation. No held-out bank, bank ID, commitment,
+generation material or custody package exists. The exact corrective task is to
+define and accept that missing fresh-held-out confirmation contract under
+ADR-005/D81 authority, without generating or accessing held-out material.
 
 ### 0.2E status and current definition
 
@@ -352,13 +380,16 @@ expansion.
 
 0.2B remains unresolved at the candidate development-qualification and
 evidence boundary. D83 registered the D82-selected S1 proposal, D84 passed
-Stage 1 semantic/unit verification, and D85 froze the pre-execution V2
-evaluation/report harness; S1 remains unevaluated against Stage 2 and
-dormant. The exactly one next task is **execute the single frozen V2
-development evaluation of S1, assess all Stage 2 hard gates, and emit all
-required Stage 3 factual diagnostics, with no held-out execution**. That task
-must not access the spent held-out/`all` partition, begin 0.2E, reopen 0.2D or
-change simulator, fixture, seed or protocol semantics.
+Stage 1 semantic/unit verification, D85/D86 froze the corrected V2
+evaluation/report harness, and D87 recorded accepted development evidence
+with Stage 2 PASS. D88 blocks fresh-held-out handoff because the authorities do
+not specify the fresh confirmation sample size, member/role coverage,
+denominators, exact pass/fail/indeterminate gates/application, or complete
+released aggregate report schema. The exactly one next task is **define and
+accept that missing fresh-held-out confirmation contract under ADR-005/D81
+authority, without generating or accessing held-out material**. No held-out
+bank or custody package exists; no candidate, protocol implementation,
+fixture, seed or threshold is to be changed by that governance task.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred

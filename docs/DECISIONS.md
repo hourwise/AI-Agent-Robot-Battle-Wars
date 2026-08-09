@@ -43,6 +43,114 @@ is: **perform the independent pre-held-out freeze audit of S1, V2 and the
 accepted development report, and prepare the ADR-005 fresh held-out
 custody/commitment package without generating or accessing held-out evidence.**
 
+## D88: Block fresh held-out handoff pending confirmation-contract governance (2026-08-09)
+
+The pre-held-out audit began from exact clean commit
+`77090e130f549022d52268b55bcc1218c0c75b01` on branch
+`agent/0.2b-pre-heldout-freeze-audit`. It read and reconciled ADR-005/D75,
+D81, the accepted V2 protocol, D82, D83, D84, D86, D87 and both committed D87
+evidence files. No evaluator, benchmark, lifecycle suite, held-out/`all`,
+readiness, beta, opponent-suite, provider/grid evaluation or 0.2E ran.
+
+### D87 evidence revalidation and frozen development inputs
+
+The committed machine report
+`docs/evidence/0.2b/s1-v2-development-report.json` is 1,421,301 bytes and
+has file SHA-256
+`0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef`.
+The committed human-readable report
+`docs/evidence/0.2b/s1-v2-development-report.txt` is 918 bytes, has SHA-256
+`399832d4d1810afd4929c1ef917c9ef4c1311deca4cffea2b1e6ca1b22cec2d9`, and is
+byte-identical to the pure renderer output. `validateV2DevelopmentReport()`
+returns `valid` with no errors; deterministic report checksum is
+`93ec18446d27a13f`.
+
+The frozen candidate is
+`component-impact-armour-band-replacement-v1` / `a5bc28b5d95e34c0`, model
+`armour-band-component-impact`, armour factor `0.20`, minimum impact `0`, with
+bands exposed `17/20`, light `15/18`, protected `13/15`, heavy `12/13`. The
+frozen protocol is `component-lifecycle-development-v2` version `2` /
+`f92aece1c65d9134`, suite `component-lifecycle-v1` /
+`ffc11deb47e6049f`, simulator `0.2.0`, ruleset `0.2.0`, catalogue `1`.
+The report binds development seed bank `prototype-0.2-baseline-v1`, 80 seeds,
+partition `development`, commitment `34bdc7c8a17efc3d`, and D87 commit
+`77090e130f549022d52268b55bcc1218c0c75b01`.
+
+Member order and counts are guarded mirror 80, unguarded mirror 80,
+representative-light mirror 80, Glass Cannon mirror 80, and Bulwark-versus-
+Glass Cannon 160 (80 forward then 80 swapped), for 480 total and 240 hard
+simulations. Member outcome/report checksums are: guarded
+`959160d769826109` / `7840763ce58ed873`; unguarded
+`605602a1b7b88fa1` / `882ea61e6fdb9368`; representative-light
+`604a3a4741ea4c45` / `781ea466043fed0e`; Glass
+`b45c830a22c3b53a` / `64f0e226837fa6ed`; asymmetric
+`49d658b194df3ef6` / `f54280d32b41ad58`. Contract and report integrity are
+valid.
+
+All Stage 2 gates are frozen and passed: qualifying-hits-positive,
+healthy-to-damaged-positive, first-round-immobilisation,
+terminal-disable-incidence, valid-lifecycle-transitions,
+qualification-factual-completeness, guard-event-semantics,
+non-qualifying-selection, damaged-mobility-does-not-end,
+disabled-mobility-ends, guarded-resistance-observable,
+unguarded-resistance-absent, representative-light-first-round-terminal-
+disable, damaged-to-disabled-positive and component-terminal-dominance.
+Stage 2 is **PASS**.
+
+### Frozen Stage 3 facts
+
+The required hard-only denominator is 240. The exact diagnostic comparisons are:
+draw `0.12083333333333333` against `<= 0.10` out-of-range; destruction
+`0.020833333333333332` against `>= 0.10` out-of-range; immobilisation `0.125`
+against `>= 0.40 and <= 0.75` out-of-range; judges
+`0.8541666666666666` against `< 0.45` out-of-range; maximum single finish
+method `0.8541666666666666` against `< 0.85` out-of-range; average rounds
+`19.045833333333334` against `>= 4.0 and <= 12.0` out-of-range; round-cap
+incidence `0.8666666666666667` against `<= 0.10` out-of-range; and component
+dominance `0.5` against `<= 0.70 when denominator >= 10` pass. Component
+dominance has terminal-disable denominator 64: 32 mobility, 32 weapon, 0
+utility, maximum share 0.5. Final integrity is finite with average A
+`105.4125`, average B `105.79583333333333`, and difference
+`-0.38333333333333997`. Asymmetric coverage is pass at exactly 80 forward and
+80 swapped simulations.
+
+Under D81/V2 these are required factual diagnostics and whole-combat
+objectives, not Stage 2 qualification gates. They do not reverse the D87
+Stage 2 PASS. They remain authoritative later whole-combat/balance blockers
+and inputs; fresh-held-out confirmation cannot cure, delete or reinterpret
+these development observations. No tuning or threshold recommendation is
+made.
+
+### Held-out eligibility decision
+
+**D88 BLOCKED.** The accepted authorities are not sufficiently complete for an
+external custodian handoff. ADR-005/D75 and D81/V2 freeze the candidate,
+development gates, Stage 3 categories/threshold comparisons, custody firewall,
+one-time/spent semantics and release principles, but they do not freeze the
+fresh-held-out confirmation contract itself with sufficient precision. In
+particular, they do not specify the fresh partition sample size, member/role
+coverage and held-out denominators, the exact held-out pass/fail/indeterminate
+gate set and application of development gates, or the complete protocol-
+authorised aggregate fields and report schema to be released. The development
+80-seed/480-simulation counts cannot be silently reused as held-out criteria.
+This is a material ambiguity about what confirmation is supposed to pass/fail,
+and the authority-conflict rule prohibits inventing those criteria after D87.
+
+No pre-held-out custody package is created, no bank ID or commitment is
+fabricated, and no held-out material is generated or accessed. The following
+custodian fields remain
+`UNASSIGNED_BY_INDEPENDENT_CUSTODIAN`: opaque bank ID, partition schema
+version, generation-protocol version, partition counts and role/member
+identities, ordered-payload HMAC-SHA-256 commitment, and custodian attestation.
+The independent custodian remains outside the candidate-design AI, Codex/Luna,
+ordinary repository tooling and this development environment.
+
+The exactly one corrective governance task is: **define and accept the missing
+fresh-held-out confirmation contract—sample size, member/role coverage,
+denominators, exact pass/fail/indeterminate gates and released aggregate report
+schema—under ADR-005/D81 authority, without generating or accessing held-out
+material.**
+
 ## D86: Correct and propose the V2 development harness freeze before execution (2026-08-09)
 
 Independent pre-execution review of D85 found three provenance/interpretation
