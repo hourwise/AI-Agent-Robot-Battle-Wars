@@ -23,7 +23,7 @@ const componentQualificationMetadataSchema = z
       model: z.literal("linear-component-impact"),
     }),
     z.object({
-      id: z.literal("component-impact-ab2"),
+      id: z.enum(["component-impact-ab2", "component-impact-armour-band-replacement-v1"]),
       configChecksum: z.string().regex(/^[a-f0-9]{16}$/),
       model: z.literal("armour-band-component-impact"),
       bands: z

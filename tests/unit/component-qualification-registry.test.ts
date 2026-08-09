@@ -68,6 +68,50 @@ describe("component qualification registry", () => {
     });
   });
 
+  it("resolves the exact D82-selected S1 configuration", () => {
+    const s1 = getComponentQualificationConfig(
+      "component-impact-armour-band-replacement-v1",
+    );
+    expect(s1).toEqual({
+      schemaVersion: "1",
+      id: "component-impact-armour-band-replacement-v1",
+      model: "armour-band-component-impact",
+      armourFactor: 0.2,
+      minimumImpact: 0,
+      bands: [
+        {
+          id: "exposed",
+          minArmourInclusive: 0,
+          maxArmourInclusive: 9,
+          criticalThreshold: 17,
+          highImpactThreshold: 20,
+        },
+        {
+          id: "light",
+          minArmourInclusive: 10,
+          maxArmourInclusive: 24,
+          criticalThreshold: 15,
+          highImpactThreshold: 18,
+        },
+        {
+          id: "protected",
+          minArmourInclusive: 25,
+          maxArmourInclusive: 49,
+          criticalThreshold: 13,
+          highImpactThreshold: 15,
+        },
+        {
+          id: "heavy",
+          minArmourInclusive: 50,
+          maxArmourInclusive: null,
+          criticalThreshold: 12,
+          highImpactThreshold: 13,
+        },
+      ],
+    });
+    expect(getComponentQualificationConfigChecksum(s1)).toBe("a5bc28b5d95e34c0");
+  });
+
   it("uses C2 as the explicit default", () => {
     expect(DEFAULT_COMPONENT_QUALIFICATION_ID).toBe("component-impact-c2");
     expect(getDefaultComponentQualificationConfig().id).toBe("component-impact-c2");
@@ -88,6 +132,7 @@ describe("component qualification registry", () => {
       "component-impact-c1",
       "component-impact-c2",
       "component-impact-ab2",
+      "component-impact-armour-band-replacement-v1",
     ]);
     expect(new Set(configs.map((config) => config.id)).size).toBe(configs.length);
     expect(Object.isFrozen(configs)).toBe(true);
@@ -104,6 +149,16 @@ describe("component qualification registry", () => {
     expect(() => {
       (ab2.bands[0] as { criticalThreshold: number }).criticalThreshold = 99;
     }).toThrow();
+    const s1 = getComponentQualificationConfig(
+      "component-impact-armour-band-replacement-v1",
+    );
+    expect(Object.isFrozen(s1)).toBe(true);
+    if (s1.model !== "armour-band-component-impact") throw new Error("wrong model");
+    expect(Object.isFrozen(s1.bands)).toBe(true);
+    expect(s1.bands.every((band) => Object.isFrozen(band))).toBe(true);
+    expect(() => {
+      (s1.bands[3] as { highImpactThreshold: number }).highImpactThreshold = 99;
+    }).toThrow();
   });
 
   it("produces stable distinct canonical checksums", () => {
@@ -119,6 +174,20 @@ describe("component qualification registry", () => {
         getComponentQualificationConfig("component-impact-ab2"),
       ),
     ).toBe("6b9f70450d3f10b8");
+    expect(
+      getComponentQualificationConfigChecksum(
+        getComponentQualificationConfig("component-impact-armour-band-replacement-v1"),
+      ),
+    ).toBe("a5bc28b5d95e34c0");
+    expect(
+      getComponentQualificationConfigChecksum(
+        getComponentQualificationConfig("component-impact-armour-band-replacement-v1"),
+      ),
+    ).not.toBe(
+      getComponentQualificationConfigChecksum(
+        getComponentQualificationConfig("component-impact-ab2"),
+      ),
+    );
   });
 
   it.each([
@@ -132,6 +201,23 @@ describe("component qualification registry", () => {
     [60, "heavy"],
   ] as const)("resolves struck armour %i to %s", (armour, id) => {
     const config = getComponentQualificationConfig("component-impact-ab2");
+    if (config.model !== "armour-band-component-impact") throw new Error("wrong model");
+    expect(resolveArmourBand(config, armour).id).toBe(id);
+  });
+
+  it.each([
+    [0, "exposed"],
+    [9, "exposed"],
+    [10, "light"],
+    [24, "light"],
+    [25, "protected"],
+    [49, "protected"],
+    [50, "heavy"],
+    [60, "heavy"],
+  ] as const)("resolves S1 struck armour %i to %s", (armour, id) => {
+    const config = getComponentQualificationConfig(
+      "component-impact-armour-band-replacement-v1",
+    );
     if (config.model !== "armour-band-component-impact") throw new Error("wrong model");
     expect(resolveArmourBand(config, armour).id).toBe(id);
   });

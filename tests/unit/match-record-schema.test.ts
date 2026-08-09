@@ -243,6 +243,56 @@ describe("validateMatchRecord", () => {
     }
   });
 
+  it("accepts explicitly selected S1 metadata in the record and config", () => {
+    const componentQualification = {
+      id: "component-impact-armour-band-replacement-v1" as const,
+      configChecksum: "a5bc28b5d95e34c0",
+      model: "armour-band-component-impact" as const,
+      bands: [
+        {
+          id: "exposed",
+          minArmourInclusive: 0,
+          maxArmourInclusive: 9,
+          criticalThreshold: 17,
+          highImpactThreshold: 20,
+        },
+        {
+          id: "light",
+          minArmourInclusive: 10,
+          maxArmourInclusive: 24,
+          criticalThreshold: 15,
+          highImpactThreshold: 18,
+        },
+        {
+          id: "protected",
+          minArmourInclusive: 25,
+          maxArmourInclusive: 49,
+          criticalThreshold: 13,
+          highImpactThreshold: 15,
+        },
+        {
+          id: "heavy",
+          minArmourInclusive: 50,
+          maxArmourInclusive: null,
+          criticalThreshold: 12,
+          highImpactThreshold: 13,
+        },
+      ],
+    };
+    const record = makeValidRecord();
+    const result = validateMatchRecord({
+      ...record,
+      componentQualificationId: componentQualification.id,
+      componentQualification,
+      config: {
+        ...record.config,
+        componentQualificationId: componentQualification.id,
+        componentQualification,
+      },
+    });
+    expect(result.ok).toBe(true);
+  });
+
   it("rejects unknown or malformed resolved qualification metadata", () => {
     expect(
       validateMatchRecord({

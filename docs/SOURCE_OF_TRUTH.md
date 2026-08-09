@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-09 from starting commit `dd6d9ae58fe5f1e063aa27114332f2a565343fda`
-> on `agent/0.2b-armour-band-candidate-selection`. This file is a concise routing summary. The
+> Audited 2026-08-09 from starting commit `7a52cc60d3001f692470f61c9588b2a013b88493`
+> on `agent/0.2b-armour-band-candidate-registration`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -188,8 +188,9 @@ confirmation), immutable candidate authority, bounded versioned multi-fixture
 development evidence, predeclared metric categories and independent fresh
 held-out custody. D76/v1 remains historical authority for its period; D81/v2
 supersedes it for future candidates only as to Stage 3 authority
-classification. No replacement candidate is currently registered for protocol
-evaluation, and no fixture or simulator behavior changed.
+classification. D83 now registers the D82-selected S1 identity for future
+explicit selection, but no candidate evaluation has occurred and no fixture
+or simulator behavior changed.
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -247,9 +248,19 @@ The selected proposal is
 `f92aece1c65d9134`. Its bands are exposed `17/20`, light `15/18`, protected
 `13/15`, heavy `12/13`. It is materially distinct from AB2 on the encountered
 heavy band and does not reproduce C2's guarded heavy predicate collapse, but
-no Stage 2 gate is claimed to pass. The proposal remains dormant and requires
-the exactly one next task: **register the selected immutable candidate against
-V2 without benchmark execution**.
+no Stage 2 gate is claimed to pass. D83 registers it without evaluation; it
+remains dormant and requires the exactly one next task: **perform Stage 1
+semantic/unit verification of the registered S1 candidate against V2, without
+development benchmark execution**.
+
+D83 registers `component-impact-armour-band-replacement-v1` with model
+`armour-band-component-impact`, checksum `a5bc28b5d95e34c0`, and bands exposed
+`17/20`, light `15/18`, protected `13/15`, heavy `12/13`. It binds the exact
+V2 contract `component-lifecycle-development-v2`, version `2`, checksum
+`f92aece1c65d9134`. C2 remains the explicit default, C1/C2/AB2 checksums are
+unchanged, AB2 remains frozen/permanently ineligible, and unknown IDs still
+fail closed. No benchmark, held-out, Stage 1 candidate evaluation, readiness,
+beta, opponent-suite or provider execution occurred.
 
 ### 0.2E status and current definition
 
@@ -283,12 +294,13 @@ expansion.
 
 ### Recommended ordering
 
-0.2B remains unresolved at the candidate registration and evidence boundary.
-D82 selected one replacement proposal, but no candidate is registered or
-executed. The exactly one next task is **to register the selected immutable
-candidate against V2 without benchmark execution**. Registration must not
-access the spent held-out/`all` partition, begin 0.2E, reopen 0.2D or change
-simulator, fixture, seed or protocol semantics.
+0.2B remains unresolved at the candidate verification and evidence boundary.
+D83 registered the D82-selected S1 proposal, but it remains unevaluated and
+dormant. The exactly one next task is **to perform Stage 1 semantic/unit
+verification of the registered S1 candidate against V2, without development
+benchmark execution**. That task must not access the spent held-out/`all`
+partition, begin 0.2E, reopen 0.2D or change simulator, fixture, seed or
+protocol semantics.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
@@ -403,6 +415,12 @@ These are recorded rather than silently reconciled:
   pre-existing untouched `AGENTS.md` issue. No candidate, benchmark,
   held-out, `all`, readiness, beta, opponent-suite or provider surface was
   invoked.
+- D83 verification: focused registry/schema tests (4 files, 60 tests), the
+  relevant non-evaluation regression subset (15 files, 160 tests),
+  `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier checks and
+  `git diff --check` passed. The registered source object independently
+  recomputes to `a5bc28b5d95e34c0`. No S1 execution, benchmark, held-out,
+  `all`, readiness, beta, opponent-suite or provider surface was invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.

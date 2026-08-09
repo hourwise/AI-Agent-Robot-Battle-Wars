@@ -11,6 +11,42 @@ import {
 } from "../../src/reports/factual-match-report.js";
 import { validateFactualMatchReport } from "../../src/schemas/factual-report.schema.js";
 
+const S1_METADATA = {
+  id: "component-impact-armour-band-replacement-v1" as const,
+  configChecksum: "a5bc28b5d95e34c0",
+  model: "armour-band-component-impact" as const,
+  bands: [
+    {
+      id: "exposed",
+      minArmourInclusive: 0,
+      maxArmourInclusive: 9,
+      criticalThreshold: 17,
+      highImpactThreshold: 20,
+    },
+    {
+      id: "light",
+      minArmourInclusive: 10,
+      maxArmourInclusive: 24,
+      criticalThreshold: 15,
+      highImpactThreshold: 18,
+    },
+    {
+      id: "protected",
+      minArmourInclusive: 25,
+      maxArmourInclusive: 49,
+      criticalThreshold: 13,
+      highImpactThreshold: 15,
+    },
+    {
+      id: "heavy",
+      minArmourInclusive: 50,
+      maxArmourInclusive: null,
+      criticalThreshold: 12,
+      highImpactThreshold: 13,
+    },
+  ],
+} as const;
+
 describe("factual report builder", () => {
   const result = runMatch({
     seed: 42,
@@ -24,6 +60,27 @@ describe("factual report builder", () => {
     const report = buildFactualReport(result);
     const validation = validateFactualMatchReport(report);
     expect(validation.ok).toBe(true);
+  });
+
+  it("accepts explicitly selected S1 metadata without executing S1", () => {
+    const report = buildFactualReport(result);
+    const validation = validateFactualMatchReport({
+      ...report,
+      componentQualification: S1_METADATA,
+    });
+    expect(validation.ok).toBe(true);
+  });
+
+  it("rejects unknown qualification IDs in factual-report metadata", () => {
+    const report = buildFactualReport(result);
+    const validation = validateFactualMatchReport({
+      ...report,
+      componentQualification: {
+        ...S1_METADATA,
+        id: "component-impact-unknown",
+      },
+    });
+    expect(validation.ok).toBe(false);
   });
 
   it("includes deterministic seed and rounds", () => {

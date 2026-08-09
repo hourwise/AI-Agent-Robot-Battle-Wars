@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 
+export type ArmourBandComponentQualificationId =
+  "component-impact-ab2" | "component-impact-armour-band-replacement-v1";
+
 export type ComponentQualificationId =
-  "component-impact-c1" | "component-impact-c2" | "component-impact-ab2";
+  "component-impact-c1" | "component-impact-c2" | ArmourBandComponentQualificationId;
 
 export type ComponentQualificationModel =
   "linear-component-impact" | "armour-band-component-impact";
@@ -38,7 +41,7 @@ export interface ArmourBandDefinition {
  * armour-band candidates require a separately authorised task.
  */
 export interface ArmourBandComponentQualificationConfig extends ComponentQualificationConfigBase {
-  readonly id: "component-impact-ab2";
+  readonly id: ArmourBandComponentQualificationId;
   readonly model: "armour-band-component-impact";
   readonly bands: readonly ArmourBandDefinition[];
 }
@@ -53,7 +56,7 @@ export interface LinearComponentQualificationMetadata {
 }
 
 export interface ArmourBandComponentQualificationMetadata {
-  readonly id: "component-impact-ab2";
+  readonly id: ArmourBandComponentQualificationId;
   readonly configChecksum: string;
   readonly model: "armour-band-component-impact";
   readonly bands: readonly ArmourBandDefinition[];
@@ -133,6 +136,43 @@ const REGISTRY = Object.freeze({
         minArmourInclusive: 50,
         maxArmourInclusive: null,
         criticalThreshold: 11,
+        highImpactThreshold: 13,
+      },
+    ],
+  }),
+  "component-impact-armour-band-replacement-v1": freezeArmourBand({
+    schemaVersion: "1",
+    id: "component-impact-armour-band-replacement-v1",
+    model: "armour-band-component-impact",
+    armourFactor: 0.2,
+    minimumImpact: 0,
+    bands: [
+      {
+        id: "exposed",
+        minArmourInclusive: 0,
+        maxArmourInclusive: 9,
+        criticalThreshold: 17,
+        highImpactThreshold: 20,
+      },
+      {
+        id: "light",
+        minArmourInclusive: 10,
+        maxArmourInclusive: 24,
+        criticalThreshold: 15,
+        highImpactThreshold: 18,
+      },
+      {
+        id: "protected",
+        minArmourInclusive: 25,
+        maxArmourInclusive: 49,
+        criticalThreshold: 13,
+        highImpactThreshold: 15,
+      },
+      {
+        id: "heavy",
+        minArmourInclusive: 50,
+        maxArmourInclusive: null,
+        criticalThreshold: 12,
         highImpactThreshold: 13,
       },
     ],

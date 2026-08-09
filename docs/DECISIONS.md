@@ -1,5 +1,92 @@
 # Decisions
 
+## D83: Register the D82 armour-band replacement candidate without evaluation (2026-08-09)
+
+The D82-selected candidate was registered from clean starting commit
+`7a52cc60d3001f692470f61c9588b2a013b88493` on branch
+`agent/0.2b-armour-band-candidate-registration`. Registration extends the
+existing immutable qualification registry and the existing match-record and
+factual-report metadata allow-lists only as needed for this second registered
+armour-band ID.
+
+### Registered S1 identity and configuration
+
+The exact registered candidate is:
+
+| Field                  | Value                                         |
+| ---------------------- | --------------------------------------------- |
+| ID                     | `component-impact-armour-band-replacement-v1` |
+| model                  | `armour-band-component-impact`                |
+| schema version         | `1`                                           |
+| armour factor          | `0.20`                                        |
+| minimum impact         | `0`                                           |
+| configuration checksum | `a5bc28b5d95e34c0`                            |
+
+| Band      | Armour range | Critical | High |
+| --------- | ------------ | -------: | ---: |
+| exposed   | `0-9`        |       17 |   20 |
+| light     | `10-24`      |       15 |   18 |
+| protected | `25-49`      |       13 |   15 |
+| heavy     | `50+`        |       12 |   13 |
+
+The checksum was independently recomputed from the registered source object
+using the existing recursive sorted-key canonical serialization convention.
+
+The registration is bound to the exact accepted V2 protocol:
+
+- ID `component-lifecycle-development-v2`;
+- version `2`; and
+- checksum `f92aece1c65d9134`.
+
+D82's held-out-blind selection is now registered but remains unevaluated. No
+benchmark, held-out or `all` execution, and no Stage 1 candidate evaluation,
+was performed. Registration does not imply development passage, qualification
+acceptance or default promotion.
+
+### Preserved defaults, history and boundaries
+
+C2 (`component-impact-c2`) remains the explicit default. C1, C2 and AB2
+configuration bytes and checksums remain unchanged:
+
+- C1: `2a40a56f97062ca3`;
+- C2: `13548462df34a183`; and
+- AB2: `6b9f70450d3f10b8`.
+
+AB2 (`component-impact-ab2`) remains historical, frozen and permanently
+ineligible. S1 is dormant and is resolved only when its ID is explicitly
+selected; merely registering it does not alter default selection. Unknown
+qualification IDs continue to fail closed. No simulator, reducer, damage,
+lifecycle, fixture, seed, protocol, runtime default, Stage 3, readiness,
+beta, opponent-suite, provider or 0.2E behaviour changed.
+
+### Continue/postpone decision
+
+The exactly one next task is:
+
+> **Perform Stage 1 semantic/unit verification of the registered S1 candidate
+> against V2, without development benchmark execution.**
+
+Do not begin Stage 1 during this registration task.
+
+Status:
+
+```
+0.2B candidate registration:
+ACCEPTED; component-impact-armour-band-replacement-v1; UNEVALUATED; DORMANT
+
+Protocol:
+component-lifecycle-development-v2 v2 / f92aece1c65d9134
+
+C2:
+EXPLICIT DEFAULT; UNCHANGED
+
+AB2:
+FROZEN; PERMANENTLY INELIGIBLE FOR DEFAULT PROMOTION
+
+Next task:
+STAGE 1 SEMANTIC/UNIT VERIFICATION OF REGISTERED S1 AGAINST V2; NO DEVELOPMENT BENCHMARK
+```
+
 ## D82: Select a held-out-blind armour-band replacement candidate for later registration (2026-08-09)
 
 The bounded design/selection task required by D81 was performed from clean

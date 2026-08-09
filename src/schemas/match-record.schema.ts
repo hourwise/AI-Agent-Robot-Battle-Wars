@@ -9,6 +9,7 @@ const componentQualificationIdSchema = z.enum([
   "component-impact-c1",
   "component-impact-c2",
   "component-impact-ab2",
+  "component-impact-armour-band-replacement-v1",
 ]);
 const armourBandSchema = z.object({
   id: z.string(),
@@ -24,7 +25,7 @@ const componentQualificationMetadataSchema = z.discriminatedUnion("model", [
     model: z.literal("linear-component-impact"),
   }),
   z.object({
-    id: z.literal("component-impact-ab2"),
+    id: z.enum(["component-impact-ab2", "component-impact-armour-band-replacement-v1"]),
     configChecksum: z.string().regex(/^[a-f0-9]{16}$/),
     model: z.literal("armour-band-component-impact"),
     bands: z.array(armourBandSchema).min(1).readonly(),
