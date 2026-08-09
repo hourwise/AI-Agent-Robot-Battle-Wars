@@ -1,5 +1,118 @@
 # Decisions
 
+## D81: Resolve 0.2B Stage 3 authority for qualification-only acceptance (2026-08-09)
+
+The authority review covered ADR-002 and its accepted tuning amendment,
+D26-D32, ADR-005/D75, D76 and the v1 protocol, D78-D80, and the D79
+feasibility analysis. It used only permitted historical development and
+analytical evidence. No new benchmark was executed; no D31 quantitative
+held-out, spent held-out/`all`, 0.2D, grid readiness/beta, operational or
+provider evidence was accessed or used.
+
+### Decision B — Stage 2 qualification acceptance; Stage 3 required factual diagnostics/objectives
+
+Milestone 0.2B is qualification/lifecycle acceptance, not general whole-combat
+balance acceptance. A replacement candidate must pass the complete D76 Stage 2
+hard-gate set before it can advance toward fresh held-out confirmation:
+
+- positive qualifying hits and positive healthy-to-damaged transitions in every
+  hard member;
+- first-round immobilisation `<0.132` and terminal-disable incidence `<0.85`;
+- legal lifecycle transitions, complete qualification facts, valid guard
+  semantics and qualification-before-selection integrity;
+- no immobilisation without disabled mobility and every mobility disable in the
+  ending round;
+- guarded positive resistance and unguarded zero resistance;
+- representative-light first-round terminal disable `<0.25`; and
+- positive hard-suite damaged-to-disabled transitions and the unchanged
+  component-dominance investigation rule.
+
+The Stage 2 definitions and thresholds are unchanged. Report/provenance,
+replay, factual and semantic integrity failures remain blocking contract
+failures and cannot be bypassed by the Stage 3 classification.
+
+All D76 Stage 3 facts must still be computed and reported over the unchanged
+three hard members and 240-simulation denominator. The unchanged rules for
+draws, destruction, immobilisation, judges, finish-method concentration,
+average rounds, round-cap incidence and component dominance are required
+diagnostics and whole-combat objectives. Their threshold comparisons do not
+independently reject an otherwise Stage-2-passing qualification candidate.
+Stage 3 results may block a later whole-combat/balance milestone, but they do
+not authorize tuning, ranking, fairness, strongest/best or public-play
+conclusions. No threshold is discarded, relaxed, tightened or reinterpreted.
+
+This resolves the historical conflict by milestone ownership and causal
+responsibility. D26-D27 remain authoritative historical reasoning that the
+listed whole-combat properties were superseded as qualification-only hard gates
+and retained as future whole-combat objectives. D76/v1 remains historical
+authority for runs made under that contract, but its Stage 3 candidate-gate
+classification is superseded for future candidates by the v2 successor below.
+Historical v1 runs and reports are not rewritten or reclassified.
+
+### Successor protocol
+
+The accepted successor is
+[`docs/PROTOCOL-0.2B-DEVELOPMENT-V2.md`](PROTOCOL-0.2B-DEVELOPMENT-V2.md):
+
+- contract ID `component-lifecycle-development-v2`;
+- version `2`;
+- checksum `f92aece1c65d9134`;
+- inherits suite `component-lifecycle-v1`, suite checksum
+  `ffc11deb47e6049f`, the exact D76 execution order/provenance and all Stage 2
+  definitions; and
+- supersedes D76/v1 only for future replacement candidates and only for the
+  Stage 3 authority classification.
+
+ADR-005/D75 remains the governing four-stage evidence protocol. Before fresh
+held-out confirmation, the candidate must pass ordinary Stage 1 semantic/unit
+verification and all Stage 2 hard gates. The candidate
+identity/configuration/checksum, v2 identity/checksum, required Stage 3 report
+categories and unchanged threshold comparisons, and independent held-out
+custody rules must all be frozen. A complete factual Stage 3 report is
+required; an out-of-range Stage 3 objective is not by itself a qualification
+failure under v2.
+
+C2 (`component-impact-c2`) remains the unchanged experimental default. AB2
+(`component-impact-ab2`) remains frozen and permanently ineligible for default
+promotion. No candidate was registered or executed and no simulator, fixture,
+seed, metric implementation or threshold changed.
+
+### Continue/postpone decision
+
+The exactly one next task is:
+
+> **Perform a bounded held-out-blind armour-band replacement-candidate
+> design/selection against the accepted v2 protocol, without registration or
+> execution.**
+
+That task must not access the spent held-out/`all` partition, execute a
+benchmark, register a candidate, begin 0.2E or reopen 0.2D.
+
+Status:
+
+```
+0.2B scope:
+QUALIFICATION/LIFECYCLE ACCEPTANCE; NOT GENERAL BALANCE ACCEPTANCE
+
+Stage 2:
+HARD CANDIDATE QUALIFICATION GATES; UNCHANGED FROM D76/v1
+
+Stage 3:
+REQUIRED FACTUAL DIAGNOSTICS AND WHOLE-COMBAT OBJECTIVES; NOT A QUALIFICATION GATE
+
+Protocol:
+component-lifecycle-development-v2 v2 / f92aece1c65d9134
+
+C2:
+EXPERIMENTAL DEFAULT; UNCHANGED
+
+AB2:
+FROZEN; PERMANENTLY INELIGIBLE FOR DEFAULT PROMOTION
+
+Next task:
+BOUNDED HELD-OUT-BLIND ARMOUR-BAND CANDIDATE DESIGN/SELECTION; NO REGISTRATION OR EXECUTION
+```
+
 ## D80: Clarify D79 feasibility-audit provenance (2026-08-09)
 
 Independent review identified imprecise provenance wording in D79 and in the

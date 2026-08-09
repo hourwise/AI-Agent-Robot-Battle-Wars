@@ -1,59 +1,65 @@
 # Active Task
 
-## D80 0.2B feasibility provenance correction - complete
+## D81 0.2B Stage 3 authority governance - complete
 
 Audit date: 2026-08-09<br>
-Starting commit: `e027c213b0be61bc72cf71774d3cc07646084900`<br>
-Branch: `agent/0.2b-feasibility-provenance-correction`
+Starting commit: `654a28d7d53db35c3dc3caa2042d63eb0b911afb`<br>
+Branch: `agent/0.2b-stage3-authority-governance`
 
 ## Scope and acceptance boundary
 
-Perform a documentation-only provenance correction to D79 and
-`docs/0.2B-CANDIDATE-FEASIBILITY.md`. The substantive verdict remains **B**:
-the armour-band family is Stage 2-feasible, but exact replacement constants
-remain underdetermined.
+Resolve the D76 Stage 3 authority conflict for qualification-only Milestone
+0.2B through governance/documentation only. Review ADR-002 and its accepted
+tuning amendment, D26-D27, ADR-005/D75, D76 and
+`PROTOCOL-0.2B-DEVELOPMENT-V1.md`, D78-D80 and the D79 feasibility analysis.
 
-Correct the evidence boundary to state that historical development-only
-C1/C2/AB2 benchmark results were permitted evidence, while no new benchmark
-execution occurred. Also state that no D31 quantitative held-out evidence,
-spent held-out/`all`, 0.2D, grid readiness/beta, operational or provider
-evidence was used for candidate tuning or qualification conclusions.
+Choose exactly one model: A, B or C. Distinguish component
+qualification/lifecycle acceptance from general whole-combat balance
+acceptance. Do not weaken or silently discard thresholds, and do not register
+or execute a candidate, run a benchmark/evaluation, access held-out/`all`, or
+begin 0.2E or reopen 0.2D.
 
-Append D80 without rewriting D79's history. Preserve D79's Stage 2 analysis,
-Stage 3 analysis and exactly one next task: the D76 Stage 3 governance
-decision. Do not perform that task, register or execute a candidate, run any
-benchmark/evaluation, change source/test/fixture/seed/protocol files or begin
-0.2E.
+If Stage 3 authority changes, create a successor protocol with a new contract
+identity/version/checksum and preserve D76/v1 as historical authority. Keep
+Stage 2 unchanged unless an independently justified correction is required.
 
-## Work completed
+## Decision and work completed
 
-- Corrected the feasibility audit's evidence boundary: historical
-  development-only C1/C2/AB2 benchmark results were permitted evidence, and no
-  new benchmark execution occurred.
-- Recorded D80 and updated the current source-of-truth and index routing while
-  preserving D79's historical entry and substantive content.
-- Confirmed that no D31 quantitative held-out, spent held-out/`all`, 0.2D,
-  grid readiness/beta, operational or provider evidence was used for candidate
-  tuning or qualification conclusions.
-- Preserved D79 verdict B, all Stage 2/Stage 3 analysis and the D76 Stage 3
-  governance decision as the exactly one next task.
+**Model B accepted.** Stage 2 is the hard qualification/lifecycle acceptance
+boundary. Stage 3 computes and reports all unchanged whole-combat metrics and
+threshold comparisons as required factual diagnostics/objectives; those
+comparisons are not independent qualification gates and may block a later
+whole-combat/balance milestone.
+
+- Recorded D81 without rewriting D76/v1 or historical D26-D32 reasoning.
+- Created successor
+  [`docs/PROTOCOL-0.2B-DEVELOPMENT-V2.md`](../PROTOCOL-0.2B-DEVELOPMENT-V2.md),
+  contract `component-lifecycle-development-v2` version `2`, checksum
+  `f92aece1c65d9134`.
+- Preserved the exact D76 suite, execution/provenance identity and Stage 2
+  definitions; D76/v1 remains historical and V2 supersedes it only for future
+  candidate Stage 3 classification.
+- Defined the held-out preconditions and preserved C2 default/AB2 ineligible
+  status.
+- No candidate was registered or executed and no benchmark/evaluation surface
+  was accessed.
 
 ## Verification
 
 `npm.cmd run check` passed. `npm.cmd run lint` passed. The changed-document
-Prettier check and `git diff --check` passed. No tests or evaluation runs were
-required.
+Prettier check and `git diff --check` passed. No full tests or evaluation runs
+were required.
 
-## Remaining work outside this task
+## Exactly one next task
 
-The D76 Stage 3 governance decision remains the next task and was not begun.
+**Perform a bounded held-out-blind armour-band replacement-candidate
+design/selection against the accepted v2 protocol, without registration or
+execution.** Do not begin it during this completed audit.
+
+## Remaining work and deviations
+
 0.2B qualification/balance acceptance remains unresolved; no candidate is
 registered or executed. The spent held-out partition, 0.2D, grid expansion,
 later evaluation, ranking/public tournament work and 0.2E remain outside this
-task.
-
-## Deviations
-
-No source, test, fixture, seed, simulator, runtime or protocol files changed.
-No candidate registration, benchmark, held-out/`all`, readiness, beta,
-opponent-suite or provider execution occurred.
+task. No source, test, fixture, seed, simulator, runtime or metric
+implementation changed.

@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-09 from starting commit `e027c213b0be61bc72cf71774d3cc07646084900`
-> on `agent/0.2b-feasibility-provenance-correction`. This file is a concise routing summary. The
+> Audited 2026-08-09 from starting commit `654a28d7d53db35c3dc3caa2042d63eb0b911afb`
+> on `agent/0.2b-stage3-authority-governance`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -123,7 +123,7 @@ migration, successor-governance, opponent-suite and report tests. No later
 ## 0.2B development protocol contract
 
 D75/ADR-005 established the replacement-evidence governance boundary, and D76
-accepted the versioned development contract
+accepted the historical versioned development contract
 [`docs/PROTOCOL-0.2B-DEVELOPMENT-V1.md`](PROTOCOL-0.2B-DEVELOPMENT-V1.md).
 It binds contract `component-lifecycle-development-v1` version `1`, checksum
 `a3fd0afdd8c35350`, to the existing `component-lifecycle-v1` suite,
@@ -134,12 +134,13 @@ role-swapped Bulwark-versus-Glass Cannon). It uses the development partition
 of `prototype-0.2-baseline-v1`, 80 seeds, forward-then-swapped role execution
 for the asymmetric member and 480 simulations total.
 
-The contract freezes exact member/build/policy identities and checksums,
-complete provenance and report bindings, fail-closed input/report validation,
-the Stage 2 lifecycle gates and the Stage 3 whole-combat rules. Stage 3 pools
-only the three hard members over 240 simulations. Diagnostics remain factual
-coverage and contribute to no hard denominator or candidate pass/fail. Final
-integrity is required and reported but has no accepted numeric threshold.
+The historical v1 contract freezes exact member/build/policy identities and
+checksums, complete provenance and report bindings, fail-closed input/report
+validation, the Stage 2 lifecycle gates and the Stage 3 whole-combat rules.
+Stage 3 pools only the three hard members over 240 simulations. Diagnostics
+remain factual coverage and contribute to no hard denominator or candidate
+pass/fail. Final integrity is required and reported but has no accepted
+numeric threshold.
 No candidate is registered or executed by D76, and no fixture bytes or
 simulator behavior changed.
 
@@ -171,25 +172,24 @@ candidate, and current source rejects held-out and `all` execution before seed
 selection. The current development lifecycle suite remains an auditable
 development contract whose selected C2 result is not a 0.2B acceptance.
 
-Useful work remains possible without violating the evidence restrictions, but
-the immediate next task is governance/design work: resolve the D76 Stage 3
-qualification-only authority boundary before registering another candidate.
-Only after that decision may a candidate registration and later semantic/unit
-verification be considered. No new qualification or balance conclusion is
-valid until a candidate completes the frozen development stages and a
-genuinely fresh held-out partition is independently held and used for one-time
-confirmation. The spent partition, AB2 result, grid-beta outcomes and 0.2D
-factual reports cannot supply that evidence.
+Useful work remains possible without violating the evidence restrictions. The
+exactly one next task is a bounded held-out-blind armour-band
+replacement-candidate design/selection against the accepted v2 protocol,
+without registration or execution. No new qualification or balance conclusion
+is valid until the applicable candidate completes the frozen development
+stages and a genuinely fresh held-out partition is independently held and used
+for one-time confirmation. The spent partition, AB2 result, grid-beta outcomes
+and 0.2D factual reports cannot supply that evidence.
 
-ADR-005 and D76 now govern the future replacement cycle. Together they accept
-the four-stage evidence model (semantic/unit, development qualification,
-whole-combat development acceptance and one-time fresh held-out confirmation),
-immutable candidate authority, bounded versioned multi-fixture development
-evidence, predeclared whole-combat metric categories and independent fresh
-held-out custody. D76 selected no candidate constants. D77's attempted
-registration is superseded by D78; no replacement candidate is currently
-registered for protocol evaluation, and no fixture or simulator behavior
-changed.
+ADR-005 and D81/v2 now govern the future replacement cycle. Together they
+accept the four-stage evidence model (semantic/unit, development qualification,
+required whole-combat factual reporting/objectives and one-time fresh held-out
+confirmation), immutable candidate authority, bounded versioned multi-fixture
+development evidence, predeclared metric categories and independent fresh
+held-out custody. D76/v1 remains historical authority for its period; D81/v2
+supersedes it for future candidates only as to Stage 3 authority
+classification. No replacement candidate is currently registered for protocol
+evaluation, and no fixture or simulator behavior changed.
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -206,11 +206,45 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
+### Current 0.2B authority: D81 and development protocol v2
+
+D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
+0.2B is qualification/lifecycle acceptance, not general whole-combat balance
+acceptance. Stage 2 remains the hard candidate-qualification boundary with all
+D76 lifecycle, resistance, first-round, terminal-incidence, transition,
+selection, mobility and component-dominance gates unchanged.
+
+The successor
+[`docs/PROTOCOL-0.2B-DEVELOPMENT-V2.md`](PROTOCOL-0.2B-DEVELOPMENT-V2.md) is
+the future-candidate contract: `component-lifecycle-development-v2`, version
+`2`, checksum `f92aece1c65d9134`. It inherits the exact D76 suite
+`component-lifecycle-v1` checksum `ffc11deb47e6049f`, development execution and
+provenance, and unchanged Stage 2 definitions. D76/v1 remains historical
+authority for its period and is superseded only for future candidates and only
+as to Stage 3 authority classification.
+
+Stage 3 still computes and reports all unchanged pooled whole-combat metrics
+over the 240 hard-member simulations, including their thresholds and factual
+integrity/component categories. Under v2 those thresholds are required
+diagnostics and whole-combat objectives, not independent qualification gates;
+they may block a later broader combat/balance milestone. A complete factual,
+provenance-valid Stage 3 report remains required before fresh held-out
+confirmation, but an out-of-range Stage 3 objective alone does not reject an
+otherwise Stage-2-passing qualification candidate.
+
+Before fresh held-out confirmation, the candidate identity/configuration and
+checksum, v2 identity/checksum, Stage 2 gates, Stage 3 report categories and
+unchanged threshold comparisons, and ADR-005 independent held-out custody
+rules must be frozen. C2 remains the experimental default and AB2 remains
+frozen and permanently ineligible. The exactly one next task is a bounded
+held-out-blind armour-band replacement-candidate design/selection against v2,
+without registration or execution.
+
 ### 0.2E status and current definition
 
 The historical plan defines 0.2E as baseline-versus-redesign adaptation
 evaluation with held-out confirmation, overfitting detection and confidence
-reporting. D61, D73, D75-D80 leave it not started; the historical dependency
+reporting. D61, D73, D75-D81 leave it not started; the historical dependency
 from 0.2D does not automatically authorize it, and the plan is not a
 sufficient current implementation contract.
 
@@ -238,14 +272,13 @@ expansion.
 
 ### Recommended ordering
 
-0.2B remains at a feasibility/design-audit boundary. No replacement candidate
-is registered for protocol evaluation, and candidate execution, benchmark
-execution and held-out confirmation are postponed. D79's exactly one next task
-is **to accept one governance decision or ADR amendment resolving whether the
-D76 Stage 3 whole-combat rules are hard gates for qualification-only 0.2B
-candidate acceptance, before any replacement candidate is registered or
-executed**. That task must not change D76, simulator semantics or fixture bytes
-until its decision is accepted, and must not begin 0.2E.
+0.2B remains unresolved at the candidate design/selection boundary. No
+replacement candidate is registered or executed. D81's exactly one next task
+is **to perform a bounded held-out-blind armour-band replacement-candidate
+design/selection against the accepted v2 protocol, without registration or
+execution**. That task must not access the spent held-out/`all` partition,
+begin 0.2E, reopen 0.2D or change simulator, fixture, seed or protocol
+semantics.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
@@ -261,7 +294,7 @@ authorization.
 - Preserve the closed 0.2D fixture, runner and report contracts. Any future
   evaluation or runtime expansion requires a new reviewed decision; the
   accepted 0.2D boundaries are in ADR-004, the frozen selection document and
-  decisions D61-D80.
+  decisions D61-D81.
 - Keep the grid beta explicitly selected and internal while gathering only
   governed evidence. Any broader grid use, default migration or public play
   requires a new review/decision; the existing beta approval is not such
@@ -299,7 +332,7 @@ authorization.
 - Do not tune from forbidden evidence or change a frozen fixture in place;
   semantic fixture changes require a new fixture version.
 - Prefer the current source/tests over stale summaries. In particular, the
-  latest D61-D80 decision entries and the code supersede older phase snapshots.
+  latest D61-D81 decision entries and the code supersede older phase snapshots.
 
 ## Confirmed documentation discrepancies
 
@@ -307,11 +340,11 @@ These are recorded rather than silently reconciled:
 
 - The top of [`README.md`](../README.md) still labels the project Prototype 0.1
   and says 0.2 is planned. Its body documents work through the earlier 0.2C
-  governance stage, but not the current 0.2D D61-D80 work. The source and latest
+  governance stage, but not the current 0.2D D61-D81 work. The source and latest
   decision entries establish the newer implementation state.
 - The 0.2D section in [`docs/PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md`](PROTOTYPE-0.2-EXPERIMENTAL-PLAN.md)
   still describes only Phase 0/Phase 1 and says fixtures/runner are absent;
-  D64-D80 and the source show six fixtures, Bulwark migration, successor v2,
+  D64-D81 and the source show six fixtures, Bulwark migration, successor v2,
   the Phase 4 runner and the Phase 5 report are present.
 - [`docs/RULESET.md`](RULESET.md) retains the earlier v1 prose, including the
   old critical/component wording and binary component description. The running
@@ -349,6 +382,10 @@ These are recorded rather than silently reconciled:
 - D80 verification: `npm.cmd run check`, `npm.cmd run lint`, the changed-
   document Prettier check and `git diff --check` passed. No tests or evaluation
   surface was invoked.
+- D81 verification: the focused authority review, v2 canonical checksum
+  recomputation (`f92aece1c65d9134`), `npm.cmd run check`, `npm.cmd run lint`,
+  changed-document Prettier check and `git diff --check` passed. No tests or
+  evaluation surface was invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.
