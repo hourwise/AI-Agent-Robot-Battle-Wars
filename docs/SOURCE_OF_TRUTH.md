@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-09 from starting commit `7a52cc60d3001f692470f61c9588b2a013b88493`
-> on `agent/0.2b-armour-band-candidate-registration`. This file is a concise routing summary. The
+> Audited 2026-08-09 from starting commit `14893788b16811c31767f594e90dca22e56ab63c`
+> on `agent/0.2b-v2-evaluation-harness`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -174,8 +174,9 @@ development contract whose selected C2 result is not a 0.2B acceptance.
 
 Useful work remains possible without violating the evidence restrictions. D82
 selected one bounded armour-band configuration for registration against the
-accepted v2 protocol. D83 registered it and D84 now records that it passes
-Stage 1 semantic/unit verification; it remains unevaluated against Stage 2,
+accepted v2 protocol. D83 registered it, D84 records that it passes Stage 1
+semantic/unit verification, and D85 freezes the pre-execution V2
+evaluation/report harness; S1 remains unevaluated against Stage 2,
 unevaluated for development performance, dormant by default and not promoted.
 No new qualification or balance conclusion is valid until the applicable
 candidate completes the frozen development stages and a genuinely fresh
@@ -191,7 +192,8 @@ development evidence, predeclared metric categories and independent fresh
 held-out custody. D76/v1 remains historical authority for its period; D81/v2
 supersedes it for future candidates only as to Stage 3 authority
 classification. D83 registered the D82-selected S1 identity for future
-explicit selection, and D84 verified its Stage 1 semantics without development
+explicit selection, D84 verified its Stage 1 semantics without development
+evaluation, and D85 froze the V2 preflight/report boundary without development
 evaluation; no Stage 2 result or fixture or simulator behavior changed.
 
 D79 records the held-out-blind feasibility audit required by D78 in
@@ -209,7 +211,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D84 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D85 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -277,6 +279,26 @@ remains the explicit default, and unknown IDs fail closed. Stage 2 rates,
 lifecycle incidence and development qualification were not calculated or
 claimed; S1 remains unevaluated against Stage 2 and dormant by default.
 
+D85 freezes the pre-execution V2 development evaluation/report harness. It
+binds the exact V2 contract `component-lifecycle-development-v2`, version
+`2`, checksum `f92aece1c65d9134`, the D81 suite/member identities and
+checksums, development seed-bank identity/partition and exact simulation
+totals, and explicit S1 identity/configuration/checksum. Invalid provenance,
+partition, ordering, role, count and checksum input is rejected before the
+executor; there is no C2 fallback and no held-out/`all` access.
+
+The report is schema-versioned, deterministic, deeply immutable and
+fail-closed, preserving exact per-member match records, factual audits,
+provenance, member checksums and separate contract/report integrity statuses.
+Stage 2 is computed only from the three hard members. Glass Cannon and the
+asymmetric member remain factual diagnostics and cannot affect Stage 2
+qualification. Required pooled 240-simulation Stage 3 comparisons, finite
+integrity facts and exact 80-forward/80-swapped asymmetric coverage are
+reported separately as non-qualifying diagnostics. The historical V1 runner
+and report behaviour remains unchanged. No S1 match, development benchmark,
+held-out/`all`, readiness, beta, opponent-suite or provider execution
+occurred.
+
 ### 0.2E status and current definition
 
 The historical plan defines 0.2E as baseline-versus-redesign adaptation
@@ -310,9 +332,10 @@ expansion.
 ### Recommended ordering
 
 0.2B remains unresolved at the candidate development-qualification and
-evidence boundary. D83 registered the D82-selected S1 proposal and D84 passed
-Stage 1 semantic/unit verification; S1 remains unevaluated against Stage 2
-and dormant. The exactly one next task is **execute the single frozen V2
+evidence boundary. D83 registered the D82-selected S1 proposal, D84 passed
+Stage 1 semantic/unit verification, and D85 froze the pre-execution V2
+evaluation/report harness; S1 remains unevaluated against Stage 2 and
+dormant. The exactly one next task is **execute the single frozen V2
 development evaluation of S1, assess all Stage 2 hard gates, and emit all
 required Stage 3 factual diagnostics, with no held-out execution**. That task
 must not access the spent held-out/`all` partition, begin 0.2E, reopen 0.2D or

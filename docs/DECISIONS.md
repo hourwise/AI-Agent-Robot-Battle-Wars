@@ -1,5 +1,69 @@
 # Decisions
 
+## D85: Freeze the V2 development evaluation/report harness before execution (2026-08-09)
+
+The V2 development evaluation/report harness was prepared from clean starting
+commit `14893788b16811c31767f594e90dca22e56ab63c` on branch
+`agent/0.2b-v2-evaluation-harness`. This decision records the pre-execution
+implementation boundary required by D81 and does not record a candidate
+evaluation result.
+
+### Frozen V2 identity and candidate binding
+
+The harness binds exactly:
+
+- contract `component-lifecycle-development-v2`, version `2`, checksum
+  `f92aece1c65d9134`;
+- suite `component-lifecycle-v1`, checksum `ffc11deb47e6049f`, simulator
+  `0.2.0`, ruleset `0.2.0`, catalogue `1`;
+- seed bank `prototype-0.2-baseline-v1`, development partition, exactly 80
+  seeds and 480 expected simulations;
+- the five D81 members in canonical order, with their exact member
+  classifications, role assignments, simulation counts and specification
+  checksums; and
+- explicitly selected S1
+  `component-impact-armour-band-replacement-v1`, model
+  `armour-band-component-impact`, complete registered configuration and
+  checksum `a5bc28b5d95e34c0`.
+
+The preflight contract rejects wrong contract, suite, member, candidate,
+configuration, runtime, partition, role assignment, execution order, count
+or checksum before an injected executor can be called. Held-out and `all`
+partitions are rejected before seed selection. No fallback to C2 is present.
+
+### Frozen report and decision boundary
+
+The V2 report is a deterministic, deeply immutable, machine-readable
+`schemaVersion: "2"` structure. It preserves suite/runtime/seed/candidate
+provenance, canonical member order and exact per-match records with per-member
+outcome/report checksums, aggregate counts and complete lifecycle audit facts.
+It emits separate contract and report integrity statuses and fails closed on
+malformed or inconsistent completed input.
+
+Stage 2 qualification is computed only from the three hard acceptance members.
+It includes the D76 lifecycle, qualification, resistance, representative-light
+and hard-only component-dominance gates. Glass Cannon and the asymmetric
+member remain explicit diagnostics; Glass diagnostic observations cannot
+reject Stage 2. Stage 3 pools exactly 240 hard-member simulations and reports
+the unchanged D81 factual objective comparisons, final finite integrity facts
+and exact 80-forward/80-swapped asymmetric coverage. Every Stage 3 comparison
+is explicitly non-qualifying and cannot become a ranking, tuning, balance,
+fairness or default-selection conclusion.
+
+The V1 lifecycle runner and historical V1 report behaviour remain unchanged.
+The harness adds no simulator, reducer, damage, fixture, seed, protocol,
+runtime-default, provider, grid, persistence, benchmark or package-command
+surface. No S1 match, development benchmark, held-out/`all`, readiness,
+beta, opponent-suite or provider execution occurred.
+
+The exactly one next task is:
+
+> **Execute the single frozen V2 development evaluation of S1, assess all
+> Stage 2 hard gates, and emit all required Stage 3 factual diagnostics, with
+> no held-out execution.**
+
+Do not begin that evaluation in the harness task.
+
 ## D84: S1 passes Stage 1 semantic/unit verification without evaluation (2026-08-09)
 
 Stage 1 verification was performed from clean starting commit
