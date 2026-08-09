@@ -1,5 +1,96 @@
 # Decisions
 
+## D82: Select a held-out-blind armour-band replacement candidate for later registration (2026-08-09)
+
+The bounded design/selection task required by D81 was performed from clean
+commit `dd6d9ae58fe5f1e063aa27114332f2a565343fda` on branch
+`agent/0.2b-armour-band-candidate-selection`. It used only permitted
+historical development-only C1/C2/AB2 evidence, pre-held-out analytical
+impact distributions, the D30 armour-band design ranges and existing
+qualification semantics. No new benchmark or simulator execution occurred.
+No D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
+readiness/beta, operational or provider evidence was used.
+
+### Decision A - select S1 for later registration only
+
+Three exact configurations were declared before comparison, without
+enumerating or automatically searching the published envelope. The selected
+configuration is S1, a bounded heavy-band transition corridor:
+
+| Band      | Critical | High |
+| --------- | -------: | ---: |
+| exposed   |       17 |   20 |
+| light     |       15 |   18 |
+| protected |       13 |   15 |
+| heavy     |       12 |   13 |
+
+The proposed immutable candidate identity is
+`component-impact-armour-band-replacement-v1`, using model
+`armour-band-component-impact`, armour factor `0.20`, minimum impact `0`, and
+configuration checksum `a5bc28b5d95e34c0` under the existing canonical
+registry convention. It is bound for later registration to:
+
+- contract `component-lifecycle-development-v2`;
+- version `2`; and
+- contract checksum `f92aece1c65d9134`.
+
+The rationale is held-out blind and is not a performance ranking. S1 is the
+smallest in-envelope change with a direct witness on an encountered hard
+band: it admits observed heavy impact-12 critical opportunities while
+excluding AB2's observed impact-11 critical opportunities. It therefore does
+not reproduce C2's guarded predicate of only the two impact-13 critical
+opportunities, while retaining the permitted historical AB2 light-band
+predicate and avoiding additional unsupported changes to the low-armour hard
+path. Static reclassification is analysis only; no exact future lifecycle,
+PRNG, outcome or Stage 2 metric is predicted.
+
+S1 is materially distinct from AB2 on the observed heavy band and is not
+semantically equivalent to C1, C2 or AB2 over the complete hard-fixture
+predicate set. No V2 Stage 2 gate is already known to fail from the permitted
+static evidence, but no gate is claimed to pass. The candidate remains only a
+proposal selected for a later registration task: it is not registered,
+accepted, passed, defaulted or executable.
+
+C2 (`component-impact-c2`) remains the unchanged experimental default. AB2
+(`component-impact-ab2`) remains frozen, byte/configuration-identical to its
+historical registry entry and permanently ineligible. No source registry,
+schema, fixture, seed, simulator, protocol or runtime-default behaviour
+changed.
+
+### Continue/postpone decision
+
+The exactly one next task is:
+
+> **Register the selected immutable candidate against V2 without benchmark
+> execution.**
+
+Registration must preserve C1/C2/AB2 and C2 default identity, recompute and
+freeze the complete candidate checksum and V2 binding, and keep the candidate
+dormant until explicitly selected by ID. It must not execute a benchmark,
+held-out or `all` partition or begin 0.2E.
+
+Status:
+
+```
+0.2B replacement-candidate selection:
+DECISION A; S1 SELECTED FOR LATER REGISTRATION ONLY
+
+Candidate:
+component-impact-armour-band-replacement-v1 / a5bc28b5d95e34c0
+
+Protocol:
+component-lifecycle-development-v2 v2 / f92aece1c65d9134
+
+C2:
+EXPERIMENTAL DEFAULT; UNCHANGED
+
+AB2:
+FROZEN; PERMANENTLY INELIGIBLE FOR DEFAULT PROMOTION
+
+Next task:
+REGISTER SELECTED IMMUTABLE CANDIDATE AGAINST V2; NO BENCHMARK EXECUTION
+```
+
 ## D81: Resolve 0.2B Stage 3 authority for qualification-only acceptance (2026-08-09)
 
 The authority review covered ADR-002 and its accepted tuning amendment,

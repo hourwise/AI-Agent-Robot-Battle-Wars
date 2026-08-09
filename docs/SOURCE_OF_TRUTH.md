@@ -1,7 +1,7 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-09 from starting commit `654a28d7d53db35c3dc3caa2042d63eb0b911afb`
-> on `agent/0.2b-stage3-authority-governance`. This file is a concise routing summary. The
+> Audited 2026-08-09 from starting commit `dd6d9ae58fe5f1e063aa27114332f2a565343fda`
+> on `agent/0.2b-armour-band-candidate-selection`. This file is a concise routing summary. The
 > linked source, tests, ADRs and decision log remain the detailed authority.
 
 ## Product purpose
@@ -172,14 +172,14 @@ candidate, and current source rejects held-out and `all` execution before seed
 selection. The current development lifecycle suite remains an auditable
 development contract whose selected C2 result is not a 0.2B acceptance.
 
-Useful work remains possible without violating the evidence restrictions. The
-exactly one next task is a bounded held-out-blind armour-band
-replacement-candidate design/selection against the accepted v2 protocol,
-without registration or execution. No new qualification or balance conclusion
-is valid until the applicable candidate completes the frozen development
-stages and a genuinely fresh held-out partition is independently held and used
-for one-time confirmation. The spent partition, AB2 result, grid-beta outcomes
-and 0.2D factual reports cannot supply that evidence.
+Useful work remains possible without violating the evidence restrictions. D82
+selected one bounded armour-band configuration for later registration against
+the accepted v2 protocol; it is not registered, accepted, passed, defaulted or
+executable. No new qualification or balance conclusion is valid until the
+applicable candidate completes the frozen development stages and a genuinely
+fresh held-out partition is independently held and used for one-time
+confirmation. The spent partition, AB2 result, grid-beta outcomes and 0.2D
+factual reports cannot supply that evidence.
 
 ADR-005 and D81/v2 now govern the future replacement cycle. Together they
 accept the four-stage evidence model (semantic/unit, development qualification,
@@ -206,7 +206,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81 and development protocol v2
+### Current 0.2B authority: D81/v2 and D82 candidate selection
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -236,15 +236,26 @@ Before fresh held-out confirmation, the candidate identity/configuration and
 checksum, v2 identity/checksum, Stage 2 gates, Stage 3 report categories and
 unchanged threshold comparisons, and ADR-005 independent held-out custody
 rules must be frozen. C2 remains the experimental default and AB2 remains
-frozen and permanently ineligible. The exactly one next task is a bounded
-held-out-blind armour-band replacement-candidate design/selection against v2,
-without registration or execution.
+frozen and permanently ineligible.
+
+D82 records the bounded, held-out-blind selection in
+[`docs/0.2B-ARMOUR-BAND-REPLACEMENT-SELECTION.md`](0.2B-ARMOUR-BAND-REPLACEMENT-SELECTION.md).
+The selected proposal is
+`component-impact-armour-band-replacement-v1`, model
+`armour-band-component-impact`, checksum `a5bc28b5d95e34c0`, bound to V2
+`component-lifecycle-development-v2` version `2`, checksum
+`f92aece1c65d9134`. Its bands are exposed `17/20`, light `15/18`, protected
+`13/15`, heavy `12/13`. It is materially distinct from AB2 on the encountered
+heavy band and does not reproduce C2's guarded heavy predicate collapse, but
+no Stage 2 gate is claimed to pass. The proposal remains dormant and requires
+the exactly one next task: **register the selected immutable candidate against
+V2 without benchmark execution**.
 
 ### 0.2E status and current definition
 
 The historical plan defines 0.2E as baseline-versus-redesign adaptation
 evaluation with held-out confirmation, overfitting detection and confidence
-reporting. D61, D73, D75-D81 leave it not started; the historical dependency
+reporting. D61, D73, D75-D82 leave it not started; the historical dependency
 from 0.2D does not automatically authorize it, and the plan is not a
 sufficient current implementation contract.
 
@@ -272,13 +283,12 @@ expansion.
 
 ### Recommended ordering
 
-0.2B remains unresolved at the candidate design/selection boundary. No
-replacement candidate is registered or executed. D81's exactly one next task
-is **to perform a bounded held-out-blind armour-band replacement-candidate
-design/selection against the accepted v2 protocol, without registration or
-execution**. That task must not access the spent held-out/`all` partition,
-begin 0.2E, reopen 0.2D or change simulator, fixture, seed or protocol
-semantics.
+0.2B remains unresolved at the candidate registration and evidence boundary.
+D82 selected one replacement proposal, but no candidate is registered or
+executed. The exactly one next task is **to register the selected immutable
+candidate against V2 without benchmark execution**. Registration must not
+access the spent held-out/`all` partition, begin 0.2E, reopen 0.2D or change
+simulator, fixture, seed or protocol semantics.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
@@ -332,7 +342,7 @@ authorization.
 - Do not tune from forbidden evidence or change a frozen fixture in place;
   semantic fixture changes require a new fixture version.
 - Prefer the current source/tests over stale summaries. In particular, the
-  latest D61-D81 decision entries and the code supersede older phase snapshots.
+  latest D61-D82 decision entries and the code supersede older phase snapshots.
 
 ## Confirmed documentation discrepancies
 
@@ -386,6 +396,13 @@ These are recorded rather than silently reconciled:
   recomputation (`f92aece1c65d9134`), `npm.cmd run check`, `npm.cmd run lint`,
   changed-document Prettier check and `git diff --check` passed. No tests or
   evaluation surface was invoked.
+- D82 verification: the bounded selection review and independent proposed
+  configuration checksum recomputation (`a5bc28b5d95e34c0`) were completed;
+  `npm.cmd run check`, `npm.cmd run lint`, changed-document Prettier check and
+  `git diff --check` passed. Repository-wide `format:check` reports only the
+  pre-existing untouched `AGENTS.md` issue. No candidate, benchmark,
+  held-out, `all`, readiness, beta, opponent-suite or provider surface was
+  invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.
