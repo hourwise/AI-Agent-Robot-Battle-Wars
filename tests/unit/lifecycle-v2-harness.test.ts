@@ -22,6 +22,16 @@ import {
   validateV2EvaluationRequest,
 } from "../../src/bench/lifecycle-v2-harness.js";
 import type { V2MemberExecutionInput } from "../../src/bench/lifecycle-v2-harness.js";
+import {
+  V2_DEVELOPMENT_SEED_COMMITMENT,
+  createV2DevelopmentOnlySeedBank,
+  loadV2DevelopmentSeeds,
+} from "../../src/bench/lifecycle-v2-seed-provenance.js";
+import { loadLifecycleFixtureSuite } from "../../src/bench/lifecycle-fixture-schema.js";
+import {
+  runCanonicalV2DevelopmentEvaluation,
+  type V2CanonicalExecutionDependencies,
+} from "../../src/bench/run-lifecycle-suite-v2.js";
 
 const emptyAudit: LifecycleAudit = {
   transitionRecords: [],
@@ -108,21 +118,36 @@ function syntheticMatch(
 
 function syntheticMember(
   memberId: string,
-  options: { readonly diagnosticVolatility?: boolean } = {},
+  options: {
+    readonly diagnosticVolatility?: boolean;
+    readonly diagnosticTransitions?: boolean;
+    readonly disableHardTransitions?: boolean;
+    readonly dominantHardComponent?: "mobility" | "weapon" | "utility";
+  } = {},
 ): V2MemberExecutionInput {
   const authority = V2_SUITE_BINDING.members.find(
     (member) => member.memberId === memberId,
   )!;
-  const seeds = Array.from({ length: 80 }, (_, index) => index + 1);
+  const seeds = loadV2DevelopmentSeeds();
   const isGuarded = memberId === "bulwark-guarded-mirror";
   const isUnguarded = memberId === "bulwark-unguarded-mirror";
   const isRepresentative = memberId === "representative-light-mirror";
   const make = (seed: number, roleSwapped: boolean, index: number) =>
     syntheticMatch(seed, roleSwapped, {
-      disabled: (isGuarded || isUnguarded || isRepresentative) && index < 4,
+      disabled:
+        ((isGuarded || isUnguarded || isRepresentative) &&
+          !options.disableHardTransitions &&
+          index < 4) ||
+        (options.diagnosticTransitions &&
+          !isGuarded &&
+          !isUnguarded &&
+          !isRepresentative),
       resisted: isGuarded && index === 0,
-      component: ["mobility", "weapon", "utility"][index % 3] as
-        "mobility" | "weapon" | "utility",
+      component:
+        options.dominantHardComponent && (isGuarded || isUnguarded || isRepresentative)
+          ? options.dominantHardComponent
+          : (["mobility", "weapon", "utility"][index % 3] as
+              "mobility" | "weapon" | "utility"),
       round: options.diagnosticVolatility && memberId === "glass-cannon-mirror" ? 1 : 2,
     });
   const matches = seeds.map((seed, index) => make(seed, false, index));
@@ -144,10 +169,32 @@ function syntheticMember(
   };
 }
 
-function syntheticExecutions(options: { readonly diagnosticVolatility?: boolean } = {}) {
+function syntheticExecutions(
+  options: {
+    readonly diagnosticVolatility?: boolean;
+    readonly diagnosticTransitions?: boolean;
+    readonly disableHardTransitions?: boolean;
+    readonly dominantHardComponent?: "mobility" | "weapon" | "utility";
+  } = {},
+) {
   return V2_SUITE_BINDING.members.map((member) =>
     syntheticMember(member.memberId, options),
   );
+}
+
+function withHardMethods(
+  executions: readonly V2MemberExecutionInput[],
+  methods: readonly string[],
+): V2MemberExecutionInput[] {
+  let hardIndex = 0;
+  return executions.map((member) => {
+    if (member.classification !== "hard-acceptance") return member;
+    const matches = member.matches.map((match) => ({
+      ...match,
+      method: methods[hardIndex++]!,
+    }));
+    return { ...member, matches };
+  });
 }
 
 function expectDeeplyFrozen(value: unknown): void {
@@ -287,6 +334,203 @@ describe("V2 development evaluation/report harness", () => {
       report.stage3.comparisons.find((comparison) => comparison.metricId === "judgesRate")
         ?.qualificationGate,
     ).toBe(false);
+  });
+
+  it("uses the maximum individual finish-method rate with strict 0.85 comparison", () => {
+    const distribution = (destruction: number, immobilisation: number) =>
+      Array.from({ length: 240 }, (_, index) =>
+        index < destruction
+          ? "destruction"
+          : index < destruction + immobilisation
+            ? "immobilisation"
+            : "judges",
+      );
+    const balanced = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      withHardMethods(syntheticExecutions(), distribution(96, 96)),
+    );
+    const balancedComparison = balanced.stage3.comparisons.find(
+      (comparison) => comparison.metricId === "anyFinishMethodRate",
+    )!;
+    expect(balancedComparison.observed).toBe(0.4);
+    expect(balancedComparison.status).toBe("pass");
+
+    const exactBoundary = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      withHardMethods(syntheticExecutions(), distribution(204, 36)),
+    );
+    const exactComparison = exactBoundary.stage3.comparisons.find(
+      (comparison) => comparison.metricId === "anyFinishMethodRate",
+    )!;
+    expect(exactComparison.observed).toBe(0.85);
+    expect(exactComparison.status).toBe("out-of-range");
+
+    const belowBoundary = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      withHardMethods(syntheticExecutions(), distribution(202, 38)),
+    );
+    const belowComparison = belowBoundary.stage3.comparisons.find(
+      (comparison) => comparison.metricId === "anyFinishMethodRate",
+    )!;
+    expect(belowComparison.observed).toBeCloseTo(202 / 240);
+    expect(belowComparison.status).toBe("pass");
+  });
+
+  it("reports hard-only component dominance with a terminal-disable denominator", () => {
+    const report = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      syntheticExecutions(),
+    );
+    expect(report.stage3.componentDominance).toEqual({
+      terminalDisableDenominator: 12,
+      mobilityCount: 6,
+      mobilityShare: 6 / 12,
+      weaponCount: 3,
+      weaponShare: 3 / 12,
+      utilityCount: 3,
+      utilityShare: 3 / 12,
+      maxCategoryShare: 6 / 12,
+    });
+    const comparison = report.stage3.comparisons.find(
+      (candidate) => candidate.metricId === "componentDominance",
+    )!;
+    expect(comparison.denominator).toBe(12);
+    expect(comparison.status).toBe("pass");
+
+    const belowTen = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      syntheticExecutions({ disableHardTransitions: true }),
+    );
+    const belowTenComparison = belowTen.stage3.comparisons.find(
+      (candidate) => candidate.metricId === "componentDominance",
+    )!;
+    expect(belowTenComparison.denominator).toBe(0);
+    expect(belowTenComparison.status).toBe("not-applicable");
+
+    const dominant = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      syntheticExecutions({ dominantHardComponent: "mobility" }),
+    );
+    const dominantComparison = dominant.stage3.comparisons.find(
+      (candidate) => candidate.metricId === "componentDominance",
+    )!;
+    expect(dominant.stage3.componentDominance).toMatchObject({
+      terminalDisableDenominator: 12,
+      mobilityCount: 12,
+      maxCategoryShare: 1,
+    });
+    expect(dominantComparison.status).toBe("out-of-range");
+
+    const diagnosticOnly = createV2DevelopmentReport(
+      createV2EvaluationRequest(),
+      syntheticExecutions({ diagnosticTransitions: true }),
+    );
+    expect(diagnosticOnly.stage3.componentDominance).toEqual(
+      report.stage3.componentDominance,
+    );
+  });
+
+  it("binds the exact committed development seed sequence and rejects fabricated or reordered seeds", () => {
+    const seeds = loadV2DevelopmentSeeds();
+    expect(seeds).toHaveLength(80);
+    expect(V2_DEVELOPMENT_SEED_COMMITMENT).toBe("34bdc7c8a17efc3d");
+    expect(createV2DevelopmentOnlySeedBank().heldOutSeeds).toHaveLength(0);
+    expect(
+      createV2DevelopmentReport(createV2EvaluationRequest(), syntheticExecutions()),
+    ).toHaveProperty(
+      "seedBank.developmentSeedCommitment",
+      V2_DEVELOPMENT_SEED_COMMITMENT,
+    );
+
+    const fabricated = syntheticExecutions().map((member) => ({
+      ...member,
+      matches: member.matches.map((match, index) => ({
+        ...match,
+        seed: 100000 + index,
+      })),
+    }));
+    expect(() =>
+      createV2DevelopmentReport(createV2EvaluationRequest(), fabricated),
+    ).toThrow(/does not preserve the canonical seed order/i);
+
+    const reordered = syntheticExecutions();
+    reordered[0] = {
+      ...reordered[0]!,
+      matches: [
+        reordered[0]!.matches[1]!,
+        reordered[0]!.matches[0]!,
+        ...reordered[0]!.matches.slice(2),
+      ],
+    };
+    expect(() =>
+      createV2DevelopmentReport(createV2EvaluationRequest(), reordered),
+    ).toThrow(/does not preserve the canonical seed order/i);
+
+    const asymmetric = syntheticExecutions();
+    const asymmetricMember = asymmetric[4]!;
+    asymmetric[4] = {
+      ...asymmetricMember,
+      matches: asymmetricMember.matches.map((match, index) =>
+        index === 80 ? { ...match, seed: seeds[1]! } : match,
+      ),
+    };
+    expect(() =>
+      createV2DevelopmentReport(createV2EvaluationRequest(), asymmetric),
+    ).toThrow(/seed-aligned/i);
+  });
+
+  it("freezes the canonical adapter boundary without invoking real evaluation", () => {
+    const suite = loadLifecycleFixtureSuite();
+    const seedBank = createV2DevelopmentOnlySeedBank();
+    const executions = syntheticExecutions();
+    const calls: string[] = [];
+    const dependencies: V2CanonicalExecutionDependencies = {
+      loadSuite: (path) => {
+        expect(path).toContain("component-lifecycle-v1");
+        return suite;
+      },
+      loadSeedBank: (path) => {
+        expect(path).toContain("benchmark-100-v1.json");
+        return seedBank;
+      },
+      executeMember: ({ member }) => {
+        calls.push(member.memberId);
+        return executions.find((execution) => execution.memberId === member.memberId)!;
+      },
+    };
+    const report = runCanonicalV2DevelopmentEvaluation({ dependencies });
+    expect(calls).toEqual(V2_SUITE_BINDING.members.map((member) => member.memberId));
+    expect(report.actualSimulationCount).toBe(480);
+    expect(report.stage3.hardSimulationDenominator).toBe(240);
+    expect(report.candidate.id).toBe(V2_CANDIDATE_BINDING.id);
+
+    calls.length = 0;
+    expect(() =>
+      runCanonicalV2DevelopmentEvaluation({
+        request: {
+          ...createV2EvaluationRequest(),
+          candidate: {
+            ...createV2EvaluationRequest().candidate,
+            id: "component-impact-c2",
+          },
+        },
+        dependencies,
+      }),
+    ).toThrow(/candidate/i);
+    expect(calls).toEqual([]);
+    expect(() =>
+      runCanonicalV2DevelopmentEvaluation({
+        request: {
+          ...createV2EvaluationRequest(),
+          seedBank: {
+            ...createV2EvaluationRequest().seedBank,
+            partition: "all",
+          },
+        },
+        dependencies,
+      }),
+    ).toThrow(/before seed selection/i);
+    expect(calls).toEqual([]);
   });
 
   it("returns byte-identical deterministic output and deep immutability", () => {

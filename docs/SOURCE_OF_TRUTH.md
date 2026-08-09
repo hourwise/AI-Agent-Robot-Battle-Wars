@@ -211,7 +211,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D85 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D86 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -298,6 +298,25 @@ reported separately as non-qualifying diagnostics. The historical V1 runner
 and report behaviour remains unchanged. No S1 match, development benchmark,
 held-out/`all`, readiness, beta, opponent-suite or provider execution
 occurred.
+
+D86 records the independent pre-execution correction of that historical D85
+source before any S1 evaluation. The corrected Stage 3 `anyFinishMethodRate`
+uses the maximum individual destruction, immobilisation or judges rate and a
+strict `<0.85` comparison. Component dominance is a hard-member factual
+diagnostic over terminal disables: below 10 is `not-applicable`, at least 10
+passes only at maximum category share `<=0.70`, and higher shares are
+`out-of-range`; it remains non-qualifying and does not alter Stage 2.
+
+D86 binds the exact ordered development seed sequence from
+`data/seeds/benchmark-100-v1.json` to commitment `34bdc7c8a17efc3d`, bank
+`prototype-0.2-baseline-v1`, and excludes held-out seeds from the report. It
+also provides one canonical repository adapter that validates the exact V2
+request, suite/checksum and competitor/member identities before seed access,
+then uses only the development partition, explicit S1, canonical member order,
+forward-then-swapped execution and existing benchmark/audit primitives. Mock
+dependencies cover the adapter boundary; no real execution occurred. D85's
+historical text is not rewritten, and the corrected D86 source remains a
+proposed freeze pending independent review.
 
 ### 0.2E status and current definition
 
@@ -467,6 +486,13 @@ These are recorded rather than silently reconciled:
   recomputes to `a5bc28b5d95e34c0`. No S1 match, development benchmark,
   held-out, `all`, readiness, beta, opponent-suite or provider surface was
   invoked; no Stage 2 result was calculated or claimed.
+- D86 verification: the corrected V2 harness/adapter and relevant ordinary
+  non-evaluation regression subset passed 4 files and 86 tests with no type
+  errors. `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier checks and
+  `git diff --check` passed. The development-only seed commitment independently
+  recomputed to `34bdc7c8a17efc3d`; no S1 match, lifecycle-suite run,
+  benchmark, held-out, `all`, readiness, beta, opponent-suite or provider
+  surface was invoked.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.

@@ -13,15 +13,19 @@ import type {
 import { computeMetrics } from "./metrics.js";
 import type { AggregateMetrics, PerMatchResult } from "./benchmark.types.js";
 import type { GateResult, LifecycleAudit } from "./lifecycle-suite.types.js";
+import {
+  V2_DEVELOPMENT_SEED_COMMITMENT,
+  V2_SEED_BANK_ID,
+  V2_SEED_COUNT,
+} from "./lifecycle-v2-seed-provenance.js";
+import { loadV2DevelopmentSeeds } from "./lifecycle-v2-seed-provenance.js";
 
 export const V2_CONTRACT_ID = "component-lifecycle-development-v2" as const;
 export const V2_CONTRACT_VERSION = "2" as const;
 export const V2_CONTRACT_CHECKSUM = "f92aece1c65d9134" as const;
 export const V2_SUITE_ID = "component-lifecycle-v1" as const;
 export const V2_SUITE_CHECKSUM = "ffc11deb47e6049f" as const;
-export const V2_SEED_BANK_ID = "prototype-0.2-baseline-v1" as const;
 export const V2_SEED_PARTITION = "development" as const;
-export const V2_SEED_COUNT = 80 as const;
 export const V2_EXPECTED_SIMULATIONS = 480 as const;
 export const V2_HARD_SIMULATION_DENOMINATOR = 240 as const;
 export const V2_CANDIDATE_ID = "component-impact-armour-band-replacement-v1" as const;
@@ -116,6 +120,7 @@ export interface V2SeedBankBinding {
   readonly bankId: typeof V2_SEED_BANK_ID;
   readonly partition: typeof V2_SEED_PARTITION;
   readonly seedCount: typeof V2_SEED_COUNT;
+  readonly developmentSeedCommitment: typeof V2_DEVELOPMENT_SEED_COMMITMENT;
 }
 
 export interface V2CandidateBinding {
@@ -182,7 +187,7 @@ export interface V2DiagnosticComparison {
   readonly expected: string;
   readonly status: V2DiagnosticStatus;
   readonly qualificationGate: false;
-  readonly denominator: typeof V2_HARD_SIMULATION_DENOMINATOR;
+  readonly denominator: number;
 }
 
 export interface V2Stage3Report {
@@ -190,6 +195,16 @@ export interface V2Stage3Report {
   readonly hardSimulationDenominator: typeof V2_HARD_SIMULATION_DENOMINATOR;
   readonly diagnosticsExcludedMemberIds: readonly string[];
   readonly comparisons: readonly V2DiagnosticComparison[];
+  readonly componentDominance: {
+    readonly terminalDisableDenominator: number;
+    readonly mobilityCount: number;
+    readonly mobilityShare: number;
+    readonly weaponCount: number;
+    readonly weaponShare: number;
+    readonly utilityCount: number;
+    readonly utilityShare: number;
+    readonly maxCategoryShare: number;
+  };
   readonly finalIntegrity: {
     readonly finite: true;
     readonly avgIntegrityA: number;
@@ -452,6 +467,7 @@ export const V2_SEED_BANK_BINDING = immutable({
   bankId: V2_SEED_BANK_ID,
   partition: V2_SEED_PARTITION,
   seedCount: V2_SEED_COUNT,
+  developmentSeedCommitment: V2_DEVELOPMENT_SEED_COMMITMENT,
 }) as V2SeedBankBinding;
 
 const S1_CONFIG = getComponentQualificationConfig(V2_CANDIDATE_ID);
@@ -944,14 +960,16 @@ function comparison(
   metricId: string,
   observed: number,
   expected: string,
-  passes: boolean,
-  denominator: typeof V2_HARD_SIMULATION_DENOMINATOR,
+  passes: boolean | V2DiagnosticStatus,
+  denominator: number,
 ): V2DiagnosticComparison {
+  const status =
+    typeof passes === "boolean" ? (passes ? "pass" : "out-of-range") : passes;
   return {
     metricId,
     observed,
     expected,
-    status: passes ? "pass" : "out-of-range",
+    status,
     qualificationGate: false,
     denominator,
   };
@@ -1006,8 +1024,13 @@ function buildStage3(
   };
   const maxShare =
     disabled > 0 ? Math.max(...Object.values(componentCounts)) / disabled : 0;
-  const anyFinishMethodRate =
-    1 - metrics.slotOutcomes.draws / V2_HARD_SIMULATION_DENOMINATOR;
+  const anyFinishMethodRate = Math.max(
+    metrics.destructionRate,
+    metrics.immobilisationRate,
+    metrics.judgesRate,
+  );
+  const componentDominanceStatus: V2DiagnosticStatus =
+    disabled < 10 ? "not-applicable" : maxShare <= 0.7 ? "pass" : "out-of-range";
   const comparisons = [
     comparison(
       "drawRate",
@@ -1065,8 +1088,8 @@ function buildStage3(
       "componentDominance",
       maxShare,
       "<= 0.70 when denominator >= 10",
-      disabled < 10 || maxShare <= 0.7,
-      V2_HARD_SIMULATION_DENOMINATOR,
+      componentDominanceStatus,
+      disabled,
     ),
   ];
   const asymmetric = allMembers.find(
@@ -1093,6 +1116,16 @@ function buildStage3(
     hardSimulationDenominator: V2_HARD_SIMULATION_DENOMINATOR,
     diagnosticsExcludedMemberIds: diagnosticIds,
     comparisons,
+    componentDominance: {
+      terminalDisableDenominator: disabled,
+      mobilityCount: componentCounts.mobility,
+      mobilityShare: disabled > 0 ? componentCounts.mobility / disabled : 0,
+      weaponCount: componentCounts.weapon,
+      weaponShare: disabled > 0 ? componentCounts.weapon / disabled : 0,
+      utilityCount: componentCounts.utility,
+      utilityShare: disabled > 0 ? componentCounts.utility / disabled : 0,
+      maxCategoryShare: maxShare,
+    },
     finalIntegrity: { finite: true, ...finalIntegrity },
     asymmetricCoverage: {
       memberId: "bulwark-vs-glass-cannon",
@@ -1117,14 +1150,13 @@ export function createV2DevelopmentReport(
     throw new Error("V2 evaluation must provide all five canonical member executions");
   }
   const seen = new Set<string>();
-  let seeds: readonly number[] | undefined;
+  const canonicalSeeds = loadV2DevelopmentSeeds();
   const validated: V2MemberExecutionInput[] = [];
   for (const execution of executions) {
-    const result = validateMember(execution, seeds);
+    const result = validateMember(execution, canonicalSeeds);
     if (seen.has(result.execution.memberId))
       throw new Error("V2 member IDs must be unique");
     seen.add(result.execution.memberId);
-    seeds ??= result.seeds;
     validated.push(result.execution);
   }
   const expectedIds = V2_SUITE_BINDING.members.map((member) => member.memberId);

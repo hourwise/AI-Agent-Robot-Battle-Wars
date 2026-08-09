@@ -1,5 +1,52 @@
 # Decisions
 
+## D86: Correct and propose the V2 development harness freeze before execution (2026-08-09)
+
+Independent pre-execution review of D85 found three provenance/interpretation
+defects before any S1 execution. D84 remains PASS, no candidate result exists,
+and D85's historical decision text is preserved; this decision supersedes its
+acceptance claim as the current execution freeze.
+
+### Corrections
+
+- Stage 3 `anyFinishMethodRate` is the maximum of the individual pooled hard-
+  member destruction, immobilisation and judges rates, with the strict
+  `<0.85` comparison. It is not `1 - drawRate`.
+- Stage 3 component dominance is factual and hard-member-only. Its denominator
+  is terminal component disables, with mobility/weapon/utility counts and
+  shares exposed. A denominator below 10 is `not-applicable`; a denominator of
+  at least 10 passes only when maximum category share is `<=0.70`; a larger
+  share is `out-of-range`. These Stage 3 diagnostics remain non-qualifying and
+  do not change the Stage 2 qualification calculation.
+- The development seed provenance is the exact ordered `developmentSeeds`
+  array in `data/seeds/benchmark-100-v1.json`, bank
+  `prototype-0.2-baseline-v1`, partition `development`, 80 seeds, committed
+  as `34bdc7c8a17efc3d`. The report does not access or include held-out seeds;
+  reordered, fabricated or swapped seed sequences fail closed.
+
+### Proposed canonical execution boundary
+
+The corrected source adds one repository execution adapter for the future
+explicit S1 run. It validates the V2 request before seed access; verifies the
+exact suite ID/checksum, runtime identities, competitor/member identities and
+canonical five-member order; loads and validates only the committed
+development sequence; binds the explicit S1 candidate; and executes the 80
+mirror matches plus the 80-forward/80-swapped asymmetric member using the
+existing benchmark and lifecycle-audit primitives. It has no C2 fallback and
+rejects held-out/`all` requests. Its adapter test uses injected mocks and does
+not invoke the real executor or development seeds.
+
+The corrected D86 source is proposed for independent review before it is
+treated as the frozen execution boundary. No S1 match, lifecycle-suite run,
+benchmark, held-out/`all`, readiness, beta, opponent-suite or provider
+execution occurred. The exactly one next task after independent review is:
+
+> **Execute the single frozen V2 development evaluation of S1, assess all
+> Stage 2 hard gates, and emit all required Stage 3 factual diagnostics, with
+> no held-out execution.**
+
+Do not begin that evaluation in the harness-correction task.
+
 ## D85: Freeze the V2 development evaluation/report harness before execution (2026-08-09)
 
 The V2 development evaluation/report harness was prepared from clean starting

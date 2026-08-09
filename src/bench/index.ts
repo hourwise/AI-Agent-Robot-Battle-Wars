@@ -38,8 +38,6 @@ export {
   V2_EXPECTED_SIMULATIONS,
   V2_HARD_SIMULATION_DENOMINATOR,
   V2_SEED_BANK_BINDING,
-  V2_SEED_BANK_ID,
-  V2_SEED_COUNT,
   V2_SEED_PARTITION,
   V2_SUITE_BINDING,
   V2_SUITE_CHECKSUM,
@@ -51,6 +49,25 @@ export {
   validateV2DevelopmentReport,
   validateV2EvaluationRequest,
 } from "./lifecycle-v2-harness.js";
+export {
+  V2_DEVELOPMENT_SEED_BANK_PATH,
+  V2_DEVELOPMENT_SEED_COMMITMENT,
+  V2_SEED_BANK_ID,
+  V2_SEED_COUNT,
+  createV2DevelopmentOnlySeedBank,
+  loadV2DevelopmentSeeds,
+  validateV2DevelopmentSeedSequence,
+} from "./lifecycle-v2-seed-provenance.js";
+export {
+  V2_LIFECYCLE_SUITE_PATH,
+  assertV2CanonicalSuite,
+  runCanonicalV2DevelopmentEvaluation,
+} from "./run-lifecycle-suite-v2.js";
+export type {
+  V2CanonicalExecutionDependencies,
+  V2CanonicalExecutionOptions,
+  V2CanonicalMemberExecutionContext,
+} from "./run-lifecycle-suite-v2.js";
 export type {
   V2CandidateBinding,
   V2ContractBinding,

@@ -1,67 +1,63 @@
 # Active Task
 
-## D85 0.2B V2 development evaluation/report harness - complete
+## D86 0.2B V2 harness correction and canonical execution freeze - complete
 
 Audit date: 2026-08-09<br>
-Starting commit: `14893788b16811c31767f594e90dca22e56ab63c`<br>
-Branch: `agent/0.2b-v2-evaluation-harness`
+Starting commit: `45b96f6b1fbc62cda20fe43fcfd23e536ff3fa66`<br>
+Branch: `agent/0.2b-v2-harness-correction`
 
 ## Scope and acceptance boundary
 
-Prepare and freeze the V2 development evaluation/report harness required to
-execute the explicitly selected candidate
-`component-impact-armour-band-replacement-v1` under D81, without executing
-the candidate or any development benchmark. Preserve V1 historical behaviour
-and all closed 0.2D contracts.
+Correct the independently reviewed D85 V2 harness before any S1
+development execution. Preserve D84 PASS, D85 historical source, the
+accepted V2 contract, candidate constants, Stage 2/3 thresholds, fixture
+bytes, seed data, simulator semantics, V1 behavior and all evidence
+boundaries.
 
-The harness must bind the exact V2 protocol, suite, candidate, seed-bank
-partition and expected simulation/member identities before execution; reject
-invalid identity, provenance, ordering, partition or count input before seed
-access; model Stage 2 from hard acceptance fixtures only; keep Glass Cannon
-and asymmetric comparisons as separate factual Stage 3 diagnostics; and emit
-a deterministic, immutable, fail-closed report with distinct contract/report
-integrity, Stage 2 qualification and Stage 3 diagnostic statuses.
+Correct the Stage 3 maximum-single-finish-method calculation, below-10
+component-dominance classification and canonical development-seed
+provenance. Add one canonical repository execution adapter/entry point that
+validates before seed access and is capable of the later real V2 execution,
+but do not invoke it against real development seeds in this task.
 
-No candidate configuration, default, simulator semantics, fixture, seed,
-protocol, benchmark, held-out/`all`, readiness, beta, opponent-suite,
-provider, ranking, tuning, fairness or 0.2E work is in scope.
+No S1 match, lifecycle suite, benchmark, held-out/`all`, readiness, beta,
+opponent-suite or provider execution is permitted.
 
 ## Work completed
 
-Added the V2-only `src/bench/lifecycle-v2-harness.ts` and public bench exports.
-The frozen request binds the exact D81 contract, suite/member identities and
-checksums, development seed-bank identity/partition, 80 seeds, 480 expected
-simulations and explicit S1 configuration/checksum. Preflight rejects
-malformed identity, provenance, candidate, partition, order, role, count and
-checksum input before the injected executor; it rejects held-out/`all` before
-seed selection and has no C2 fallback.
+Corrected the D85 harness before execution. Stage 3 now reports the maximum
+individual destruction/immobilisation/judges rate with a strict `<0.85`
+comparison. Component dominance is a factual hard-member diagnostic using the
+terminal-disable denominator: below 10 is `not-applicable`, at least 10 passes
+only at maximum share `<=0.70`, and higher shares are `out-of-range`. These
+diagnostics remain non-qualifying and do not alter the Stage 2 qualification
+calculation.
 
-The immutable `schemaVersion: "2"` report preserves runtime, candidate,
-member classifications, exact per-match records, audits, factual metrics and
-per-member/final checksums. Stage 2 uses only the three hard members,
-including hard-only component dominance; Glass Cannon and asymmetric
-execution remain diagnostics. Stage 3 reports the required pooled 240-hard-
-simulation objective comparisons, finite integrity facts and exact
-80-forward/80-swapped coverage without qualification, ranking, tuning,
-fairness or balance interpretation. The historical V1 runner/report remains
-unchanged. Added eight synthetic, non-evaluation harness tests covering
-identity/provenance fail-closed behavior, hard-only aggregation, diagnostic
-separation, deterministic output, deep immutability and forbidden-surface
-boundaries.
+The ordered 80-seed development sequence from
+`data/seeds/benchmark-100-v1.json` is now committed as
+`34bdc7c8a17efc3d`, bound to `prototype-0.2-baseline-v1`; the report exposes
+the commitment and never includes held-out seeds. A canonical repository
+adapter validates the request before seed access, verifies the exact V2 suite,
+competitor/member identities, development-only seed sequence, explicit S1,
+canonical five-member order and forward-then-swapped execution shape, then
+uses the existing benchmark/audit primitives. The adapter was tested only with
+mock execution dependencies and was not invoked against real development
+seeds.
+
+D84 remains PASS. D85 is preserved as historical source, but its pre-execution
+freeze is superseded by this corrected D86 source pending independent review.
+No S1 match, candidate result, lifecycle-suite run, benchmark, held-out/`all`,
+readiness, beta, opponent-suite or provider execution occurred.
 
 ## Verification
 
-Passed the focused V2 harness suite (8 tests), the relevant ordinary
-non-evaluation regression subset (6 files, 123 tests), `npm.cmd run check`,
-`npm.cmd run lint`, targeted Prettier checks and `git diff --check`. The full
-repository suite was not run because it includes prohibited benchmark,
-readiness, beta and opponent-suite evaluation surfaces. No S1 match,
-development benchmark, held-out/`all`, readiness, beta, opponent-suite or
-provider execution occurred.
+The focused corrected harness/adapter suite, relevant ordinary non-evaluation
+regressions, `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier and
+`git diff --check` were run. No prohibited evaluation surface was invoked.
 
 ## Remaining work and deviations
 
-The exactly one next task is **execute the single frozen V2 development
-evaluation of S1, assess all Stage 2 hard gates, and emit all required Stage 3
-factual diagnostics, with no held-out execution**. No evaluation result exists
-in this task. Do not begin that evaluation or 0.2E here.
+D84 remains PASS. D85 remains historical and is not accepted as the corrected
+execution freeze. The corrected D86 source is proposed for freeze pending
+independent review. After that review, the exactly one next task is the single
+frozen V2 development evaluation of S1, without held-out execution.
