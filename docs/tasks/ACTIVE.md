@@ -1,61 +1,62 @@
 # Active Task
 
-## D83 0.2B armour-band candidate registration - complete
+## D84 0.2B S1 Stage 1 semantic/unit verification - complete (PASS)
 
 Audit date: 2026-08-09<br>
-Starting commit: `7a52cc60d3001f692470f61c9588b2a013b88493`<br>
-Branch: `agent/0.2b-armour-band-candidate-registration`
+Starting commit: `0c43178ec6dbab587c0c8ce5466a6e7a1972aa12`<br>
+Branch: `agent/0.2b-s1-stage1-verification`
 
 ## Scope and acceptance boundary
 
-Register exactly the D82-selected immutable candidate
+Verify the registered candidate
 `component-impact-armour-band-replacement-v1` against the accepted V2
-protocol. Do not execute it. Preserve the existing qualification registry
-architecture, C1/C2/AB2 configuration bytes and checksums, C2 default, AB2
-historical/ineligible status and all closed 0.2D contracts.
+protocol through pure-function and narrowly isolated semantic/unit tests only.
+Do not run a development benchmark, complete S1 match, series or any other
+evaluation surface. Preserve the candidate constants, C1/C2/AB2 configuration
+bytes and checksums, C2 default, AB2 historical/ineligible status and all
+closed 0.2D contracts.
 
-The exact model/configuration is `armour-band-component-impact`, factor `0.20`,
-minimum impact `0`, bands exposed `0-9` at `17/20`, light `10-24` at `15/18`,
-protected `25-49` at `13/15`, and heavy `50+` at `12/13`. The registered-source
-checksum must independently recompute to `a5bc28b5d95e34c0`.
+Verify the exact registered model/configuration
+`armour-band-component-impact`, factor `0.20`, minimum impact `0`, bands
+exposed `0-9` at `17/20`, light `10-24` at `15/18`, protected `25-49` at
+`13/15`, and heavy `50+` at `12/13`; checksum `a5bc28b5d95e34c0`.
 
-Bind the candidate to `component-lifecycle-development-v2`, version `2`,
-checksum `f92aece1c65d9134`. The candidate must be deeply immutable, resolve
-only by explicit ID and remain dormant by default. Update only qualification
-ID/metadata allow-lists needed for future explicit S1 records while preserving
-historical compatibility and fail-closed unknown IDs.
+Verify the exact binding to `component-lifecycle-development-v2`, version `2`,
+checksum `f92aece1c65d9134`; deep immutability, exact band/threshold semantics,
+qualification-before-selection, existing lifecycle/guard behavior, factual
+metadata propagation, historical replay compatibility and fail-closed unknown
+IDs.
 
-No simulator, reducer, damage, lifecycle, fixture, seed, protocol, runtime
-default, benchmark, held-out/`all`, readiness, beta, opponent-suite, provider,
-Stage 3 or 0.2E work is in scope.
+No candidate configuration, default, simulator semantics, fixture, seed,
+protocol, benchmark, held-out/`all`, readiness, beta, opponent-suite, provider,
+Stage 2 result, Stage 3 tuning or 0.2E work is in scope.
 
 ## Work completed
 
-Registered the exact D82-selected S1 candidate with model
-`armour-band-component-impact`, checksum `a5bc28b5d95e34c0`, and V2 binding
-`component-lifecycle-development-v2` version `2`, checksum
-`f92aece1c65d9134`. Added only the necessary immutable registry entry and
-qualification-ID/metadata allow-list support for match records and factual
-reports. Added focused tests for the exact configuration, checksum, deep
-immutability, band boundaries, registry identity/default behavior and schema
-compatibility. C1/C2/AB2 configuration bytes and checksums remain unchanged;
-C2 remains default and AB2 remains frozen/permanently ineligible. S1 was not
-executed or evaluated.
+Recorded D84 PASS after inspecting D81-D83, V2, the S1 selection, registry,
+qualification/lifecycle, reducer/event, persistence/replay/report paths and
+focused tests. Added only focused semantic/unit coverage in
+`tests/unit/s1-stage1-verification.test.ts`. The tests verify exact identity,
+checksum, immutability, band and threshold boundaries, impact calculation,
+qualification-before-selection, lifecycle/guard semantics and complete S1
+facts through persistence, factual reporting and replay. No candidate
+configuration, protocol, simulator, fixture, seed or default changed.
 
 ## Verification
 
-Passed focused registry/schema tests (4 files, 60 tests), the relevant
-non-evaluation regression subset (15 files, 160 tests), `npm.cmd run check`,
+Passed the focused Stage 1 suite (42 tests) and relevant non-evaluation
+regressions (18 files, 283 tests, no type errors), `npm.cmd run check`,
 `npm.cmd run lint`, targeted Prettier checks and `git diff --check`.
 Independently recomputed the S1 checksum from the registered source object as
 `a5bc28b5d95e34c0`. The full repository test suite was not run because it
 contains prohibited benchmark/readiness/beta/opponent-suite evaluation
-surfaces. No candidate, benchmark, held-out, `all`, readiness, beta,
-opponent-suite or provider execution occurred.
+surfaces. No S1 match, candidate, benchmark, held-out, `all`, readiness,
+beta, opponent-suite or provider execution occurred.
 
 ## Remaining work and deviations
 
-The exactly one next task is **perform Stage 1 semantic/unit verification of
-the registered S1 candidate against V2, without development benchmark
-execution**. Do not begin Stage 1 in this task. No deviations from the
-registration boundary were made.
+Stage 1 PASS does not establish Stage 2 qualification or any development
+performance result. The exactly one next task is **execute the single frozen
+V2 development evaluation of S1, assess all Stage 2 hard gates, and emit all
+required Stage 3 factual diagnostics, with no held-out execution**. Do not
+begin that evaluation in this task.

@@ -173,13 +173,15 @@ selection. The current development lifecycle suite remains an auditable
 development contract whose selected C2 result is not a 0.2B acceptance.
 
 Useful work remains possible without violating the evidence restrictions. D82
-selected one bounded armour-band configuration for later registration against
-the accepted v2 protocol; it is not registered, accepted, passed, defaulted or
-executable. No new qualification or balance conclusion is valid until the
-applicable candidate completes the frozen development stages and a genuinely
-fresh held-out partition is independently held and used for one-time
-confirmation. The spent partition, AB2 result, grid-beta outcomes and 0.2D
-factual reports cannot supply that evidence.
+selected one bounded armour-band configuration for registration against the
+accepted v2 protocol. D83 registered it and D84 now records that it passes
+Stage 1 semantic/unit verification; it remains unevaluated against Stage 2,
+unevaluated for development performance, dormant by default and not promoted.
+No new qualification or balance conclusion is valid until the applicable
+candidate completes the frozen development stages and a genuinely fresh
+held-out partition is independently held and used for one-time confirmation.
+The spent partition, AB2 result, grid-beta outcomes and 0.2D factual reports
+cannot supply that evidence.
 
 ADR-005 and D81/v2 now govern the future replacement cycle. Together they
 accept the four-stage evidence model (semantic/unit, development qualification,
@@ -188,9 +190,9 @@ confirmation), immutable candidate authority, bounded versioned multi-fixture
 development evidence, predeclared metric categories and independent fresh
 held-out custody. D76/v1 remains historical authority for its period; D81/v2
 supersedes it for future candidates only as to Stage 3 authority
-classification. D83 now registers the D82-selected S1 identity for future
-explicit selection, but no candidate evaluation has occurred and no fixture
-or simulator behavior changed.
+classification. D83 registered the D82-selected S1 identity for future
+explicit selection, and D84 verified its Stage 1 semantics without development
+evaluation; no Stage 2 result or fixture or simulator behavior changed.
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -207,7 +209,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and D82 candidate selection
+### Current 0.2B authority: D81/v2 and the D82-D84 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -248,10 +250,11 @@ The selected proposal is
 `f92aece1c65d9134`. Its bands are exposed `17/20`, light `15/18`, protected
 `13/15`, heavy `12/13`. It is materially distinct from AB2 on the encountered
 heavy band and does not reproduce C2's guarded heavy predicate collapse, but
-no Stage 2 gate is claimed to pass. D83 registers it without evaluation; it
-remains dormant and requires the exactly one next task: **perform Stage 1
-semantic/unit verification of the registered S1 candidate against V2, without
-development benchmark execution**.
+no Stage 2 gate is claimed to pass. D83 registered it without development
+evaluation and D84 passed Stage 1 semantic/unit verification; it remains
+dormant and requires the exactly one next task: **execute the single frozen V2
+development evaluation of S1, assess all Stage 2 hard gates, and emit all
+required Stage 3 factual diagnostics, with no held-out execution**.
 
 D83 registers `component-impact-armour-band-replacement-v1` with model
 `armour-band-component-impact`, checksum `a5bc28b5d95e34c0`, and bands exposed
@@ -261,6 +264,18 @@ V2 contract `component-lifecycle-development-v2`, version `2`, checksum
 unchanged, AB2 remains frozen/permanently ineligible, and unknown IDs still
 fail closed. No benchmark, held-out, Stage 1 candidate evaluation, readiness,
 beta, opponent-suite or provider execution occurred.
+
+D84 records a PASS for Stage 1 semantic/unit verification of the registered
+S1 identity against the exact V2 binding. Pure and isolated tests verify the
+exact configuration and checksum, deep immutability, inclusive band
+boundaries, all S1 critical/high threshold boundaries and precedence, the
+frozen impact formula, qualification-before-selection, healthy-to-damaged-to-
+disabled lifecycle, reinforced-drive guard behavior, complete reducer event
+facts, match-record/factual-report schema acceptance, and replay consumption
+of persisted facts. C1/C2/AB2 identities and checksums remain unchanged, C2
+remains the explicit default, and unknown IDs fail closed. Stage 2 rates,
+lifecycle incidence and development qualification were not calculated or
+claimed; S1 remains unevaluated against Stage 2 and dormant by default.
 
 ### 0.2E status and current definition
 
@@ -294,13 +309,14 @@ expansion.
 
 ### Recommended ordering
 
-0.2B remains unresolved at the candidate verification and evidence boundary.
-D83 registered the D82-selected S1 proposal, but it remains unevaluated and
-dormant. The exactly one next task is **to perform Stage 1 semantic/unit
-verification of the registered S1 candidate against V2, without development
-benchmark execution**. That task must not access the spent held-out/`all`
-partition, begin 0.2E, reopen 0.2D or change simulator, fixture, seed or
-protocol semantics.
+0.2B remains unresolved at the candidate development-qualification and
+evidence boundary. D83 registered the D82-selected S1 proposal and D84 passed
+Stage 1 semantic/unit verification; S1 remains unevaluated against Stage 2
+and dormant. The exactly one next task is **execute the single frozen V2
+development evaluation of S1, assess all Stage 2 hard gates, and emit all
+required Stage 3 factual diagnostics, with no held-out execution**. That task
+must not access the spent held-out/`all` partition, begin 0.2E, reopen 0.2D or
+change simulator, fixture, seed or protocol semantics.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
@@ -316,7 +332,7 @@ authorization.
 - Preserve the closed 0.2D fixture, runner and report contracts. Any future
   evaluation or runtime expansion requires a new reviewed decision; the
   accepted 0.2D boundaries are in ADR-004, the frozen selection document and
-  decisions D61-D81.
+  decisions D61-D84.
 - Keep the grid beta explicitly selected and internal while gathering only
   governed evidence. Any broader grid use, default migration or public play
   requires a new review/decision; the existing beta approval is not such
@@ -421,6 +437,13 @@ These are recorded rather than silently reconciled:
   `git diff --check` passed. The registered source object independently
   recomputes to `a5bc28b5d95e34c0`. No S1 execution, benchmark, held-out,
   `all`, readiness, beta, opponent-suite or provider surface was invoked.
+- D84 verification: Stage 1 semantic/unit tests (42 tests) and the relevant
+  non-evaluation regression subset (18 files, 283 tests, no type errors),
+  `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier checks and
+  `git diff --check` passed. The registered source object independently
+  recomputes to `a5bc28b5d95e34c0`. No S1 match, development benchmark,
+  held-out, `all`, readiness, beta, opponent-suite or provider surface was
+  invoked; no Stage 2 result was calculated or claimed.
 - The earlier D76 documentation-only audit did not require the full test suite;
   its accepted 0.2D closure regression evidence remains historical
   implementation evidence.

@@ -1,5 +1,90 @@
 # Decisions
 
+## D84: S1 passes Stage 1 semantic/unit verification without evaluation (2026-08-09)
+
+Stage 1 verification was performed from clean starting commit
+`0c43178ec6dbab587c0c8ce5466a6e7a1972aa12` on branch
+`agent/0.2b-s1-stage1-verification`. The verification used pure-function and
+narrowly isolated reducer/event tests only. It did not run a complete S1
+match, development benchmark, lifecycle suite, series, held-out/`all`,
+readiness, beta, opponent-suite or provider surface.
+
+### PASS identity and exact V2 binding
+
+The verified candidate is exactly:
+
+| Field                  | Value                                         |
+| ---------------------- | --------------------------------------------- |
+| ID                     | `component-impact-armour-band-replacement-v1` |
+| model                  | `armour-band-component-impact`                |
+| schema version         | `1`                                           |
+| armour factor          | `0.20`                                        |
+| minimum impact         | `0`                                           |
+| configuration checksum | `a5bc28b5d95e34c0`                            |
+
+| Band      | Armour range | Critical | High |
+| --------- | ------------ | -------: | ---: |
+| exposed   | `0-9`        |       17 |   20 |
+| light     | `10-24`      |       15 |   18 |
+| protected | `25-49`      |       13 |   15 |
+| heavy     | `50+`        |       12 |   13 |
+
+The candidate remains bound to the exact accepted V2 protocol:
+
+- ID `component-lifecycle-development-v2`;
+- version `2`; and
+- checksum `f92aece1c65d9134`.
+
+### Verified semantic and provenance boundaries
+
+Stage 1 PASS establishes that the registered identity and configuration are
+represented and applied deterministically and fail closed. Tests verify the
+following existing semantics without altering them:
+
+- deep immutability of S1, its metadata and every band;
+- exact inclusive band ownership at `0/9`, `10/24`, `25/49` and `50/60`;
+- rejection of negative, non-integer and non-finite armour inputs;
+- exact S1 critical/high threshold boundaries and critical-first precedence
+  for exposed, light, protected and heavy bands;
+- `max(0, round(rawDamage - armour * 0.20))`, selected band facts, S1 ID,
+  checksum, model and thresholds;
+- qualification-before-selection, including no selection draw for a
+  non-qualifying hit and fail-closed missing-band data;
+- unchanged `healthy -> damaged -> disabled` lifecycle, no direct
+  `healthy -> disabled` transition, terminal disabled behavior and
+  reinforced-drive guard/loss semantics; and
+- complete S1 reducer event facts through match-record, factual-report and
+  replay boundaries, while persisted historical facts remain authoritative.
+
+C1, C2 and AB2 configuration bytes and checksums remain unchanged:
+
+- C1: `2a40a56f97062ca3`;
+- C2: `13548462df34a183`; and
+- AB2: `6b9f70450d3f10b8`.
+
+C2 remains the explicit default. AB2 remains historical, frozen and
+permanently ineligible. Unknown IDs continue to fail closed. S1 remains
+dormant and unevaluated against Stage 2; Stage 1 PASS is not a development
+qualification result and no Stage 2 rate, lifecycle-incidence or balance
+conclusion is calculated or claimed.
+
+### Verification and next task
+
+The focused Stage 1 suite passed 42 tests. The relevant non-evaluation
+regression subset passed 18 files and 283 tests with no type errors. The
+registered source checksum was independently recomputed as
+`a5bc28b5d95e34c0`; `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier
+and `git diff --check` also passed. No candidate configuration, default,
+protocol, fixture, seed, simulator or lifecycle production behavior changed.
+
+The exactly one next task is:
+
+> **Execute the single frozen V2 development evaluation of S1, assess all
+> Stage 2 hard gates, and emit all required Stage 3 factual diagnostics, with
+> no held-out execution.**
+
+Do not begin that development evaluation in this Stage 1 task.
+
 ## D83: Register the D82 armour-band replacement candidate without evaluation (2026-08-09)
 
 The D82-selected candidate was registered from clean starting commit
