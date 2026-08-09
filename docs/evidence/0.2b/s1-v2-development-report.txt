@@ -1,0 +1,13 @@
+V2 development report 93ec18446d27a13f
+contract=component-lifecycle-development-v2@2 (f92aece1c65d9134)
+suite=component-lifecycle-v1 (ffc11deb47e6049f)
+candidate=component-impact-armour-band-replacement-v1 (a5bc28b5d95e34c0)
+simulations=480/480
+contractIntegrity=valid reportIntegrity=valid
+stage2Qualification=pass
+stage3=reported diagnosticsExcluded=glass-cannon-mirror,bulwark-vs-glass-cannon
+member=bulwark-guarded-mirror classification=hard-acceptance simulations=80/80 outcomes=959160d769826109
+member=bulwark-unguarded-mirror classification=hard-acceptance simulations=80/80 outcomes=605602a1b7b88fa1
+member=representative-light-mirror classification=hard-acceptance simulations=80/80 outcomes=604a3a4741ea4c45
+member=glass-cannon-mirror classification=diagnostic simulations=80/80 outcomes=b45c830a22c3b53a
+member=bulwark-vs-glass-cannon classification=diagnostic simulations=160/160 outcomes=49d658b194df3ef6

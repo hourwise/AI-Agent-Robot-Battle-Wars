@@ -1,5 +1,48 @@
 # Decisions
 
+## D87: S1 V2 development evaluation (2026-08-09)
+
+From frozen commit `ec1dc50f457d8e33e7fe5853df7bfb14a72f62b3` on branch
+`agent/0.2b-s1-v2-development-evaluation`, the canonical
+`runCanonicalV2DevelopmentEvaluation()` was invoked exactly once with the
+default frozen request. It used S1
+`component-impact-armour-band-replacement-v1` / `a5bc28b5d95e34c0`, protocol
+`component-lifecycle-development-v2` v2 / `f92aece1c65d9134`, suite
+`component-lifecycle-v1` / `ffc11deb47e6049f`, and development seed bank
+`prototype-0.2-baseline-v1` / commitment `34bdc7c8a17efc3d`. The report has
+valid contract and report integrity, checksum `93ec18446d27a13f`, and exactly
+480 simulations: 240 hard, 80 each guarded, unguarded, representative-light,
+and Glass diagnostic, plus 80 forward and 80 swapped asymmetric diagnostic.
+
+Stage 2 is **PASS**; every hard-member and suite gate passed. Guarded metrics:
+61 qualifying hits, 33 healthy-to-damaged transitions, 26 resisted events,
+0.025 terminal-disable incidence. Unguarded: 60, 54, 0, 0.075.
+Representative-light: 207, 151, 0 resisted events, 0.5875 terminal-disable
+incidence, and 0 first-round terminal disables. The hard suite had 64
+damaged-to-disabled transitions and component-terminal dominance 0.5 (32
+mobility, 32 weapon, 0 utility).
+
+Stage 3 is diagnostic only. Hard-only values over 240 were draw
+0.1208333333, destruction 0.0208333333, immobilisation 0.125, judges
+0.8541666667, any-finish-method 0.8541666667, average rounds 19.0458333333,
+round-cap incidence 0.8666666667 (all out-of-range), and component dominance
+0.5 (pass). Final integrity was finite (A 105.4125, B 105.7958333333,
+difference -0.3833333333). Glass diagnostic facts were 0.7125 destruction,
+0.2375 immobilisation, 0.05 judges, 0.7125 terminal-disable incidence, 7.925
+average rounds, and 36 mobility / 32 weapon disables. Asymmetric facts were
+79 fighter-A wins, 81 fighter-B wins, 0 draws, 0.7375 destruction, 0.2375
+immobilisation, 0.025 judges, 0.74375 terminal-disable incidence, 8.95625
+average rounds, 73 mobility / 60 weapon disables; both role assignments had
+80 simulations.
+
+The complete machine report and render are persisted at
+`docs/evidence/0.2b/s1-v2-development-report.json` and
+`docs/evidence/0.2b/s1-v2-development-report.txt`. No held-out execution
+occurred, and no source changed after the result existed. The exact next task
+is: **perform the independent pre-held-out freeze audit of S1, V2 and the
+accepted development report, and prepare the ADR-005 fresh held-out
+custody/commitment package without generating or accessing held-out evidence.**
+
 ## D86: Correct and propose the V2 development harness freeze before execution (2026-08-09)
 
 Independent pre-execution review of D85 found three provenance/interpretation
