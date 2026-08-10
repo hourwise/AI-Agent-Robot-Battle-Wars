@@ -151,6 +151,31 @@ denominators, exact pass/fail/indeterminate gates and released aggregate report
 schema—under ADR-005/D81 authority, without generating or accessing held-out
 material.**
 
+## D88.1: Correct stale current-state wording after D87 (2026-08-10)
+
+Independent review accepted the substantive D88 BLOCKED decision and found
+stale pre-D87 wording in the current-state portion of
+`docs/SOURCE_OF_TRUTH.md`. The wording incorrectly said that S1 remained
+unevaluated against Stage 2 and unevaluated for development performance.
+
+The current state now consistently records S1
+`component-impact-armour-band-replacement-v1` /
+`a5bc28b5d95e34c0`, Stage 1 PASS, D87 Stage 2 PASS, D87 report checksum
+`93ec18446d27a13f`, dormant/non-default status, frozen Stage 3 later
+whole-combat/balance objectives and blockers, and D88 BLOCKED only because the
+fresh-held-out confirmation contract is incomplete. It also records that no
+fresh held-out bank exists and no held-out execution is authorised.
+
+Historical descriptions of D82-D86 remain unchanged; only genuinely stale
+current-state and routing wording was corrected. No source, test, evidence,
+candidate, protocol, gate, threshold, fixture or seed changed. The D88
+conclusion remains BLOCKED. The exact next task remains:
+
+> **Define and accept the missing fresh-held-out confirmation contract—sample
+> size, member/role coverage, denominators, exact pass/fail/indeterminate gates
+> and released aggregate report schema—under ADR-005/D81 authority, without
+> generating or accessing held-out material.**
+
 ## D86: Correct and propose the V2 development harness freeze before execution (2026-08-09)
 
 Independent pre-execution review of D85 found three provenance/interpretation

@@ -175,14 +175,16 @@ development contract whose selected C2 result is not a 0.2B acceptance.
 Useful work remains possible without violating the evidence restrictions. D82
 selected one bounded armour-band configuration for registration against the
 accepted v2 protocol. D83 registered it, D84 records that it passes Stage 1
-semantic/unit verification, and D85 freezes the pre-execution V2
-evaluation/report harness; S1 remains unevaluated against Stage 2,
-unevaluated for development performance, dormant by default and not promoted.
-No new qualification or balance conclusion is valid until the applicable
-candidate completes the frozen development stages and a genuinely fresh
-held-out partition is independently held and used for one-time confirmation.
-The spent partition, AB2 result, grid-beta outcomes and 0.2D factual reports
-cannot supply that evidence.
+semantic/unit verification, and D85/D86 froze the corrected pre-execution V2
+evaluation/report harness. D87 then executed the single frozen development
+evaluation: S1 is `component-impact-armour-band-replacement-v1` /
+`a5bc28b5d95e34c0`, Stage 2 is PASS, and the complete report has checksum
+`93ec18446d27a13f`. S1 remains dormant and is not promoted or made the
+default. Stage 3 diagnostics remain frozen later whole-combat/balance
+objectives and blockers. D88 blocks fresh-held-out handoff because the fresh
+confirmation contract is incomplete; no fresh held-out bank exists and no
+held-out execution is authorised. The spent partition, AB2 result, grid-beta
+outcomes and 0.2D factual reports cannot supply that evidence.
 
 ADR-005 and D81/v2 now govern the future replacement cycle. Together they
 accept the four-stage evidence model (semantic/unit, development qualification,
@@ -191,10 +193,13 @@ confirmation), immutable candidate authority, bounded versioned multi-fixture
 development evidence, predeclared metric categories and independent fresh
 held-out custody. D76/v1 remains historical authority for its period; D81/v2
 supersedes it for future candidates only as to Stage 3 authority
-classification. D83 registered the D82-selected S1 identity for future
-explicit selection, D84 verified its Stage 1 semantics without development
-evaluation, and D85 froze the V2 preflight/report boundary without development
-evaluation; no Stage 2 result or fixture or simulator behavior changed.
+classification. D83 registered the D82-selected S1 identity and D84 verified
+its Stage 1 semantics before development evaluation; those historical records
+did not calculate or claim a Stage 2 result. D85/D86 then froze the V2
+preflight/report boundary, and D87 supplied the accepted Stage 2 PASS and
+complete development report without changing fixture or simulator behavior.
+D88 remains BLOCKED only because the fresh-held-out confirmation contract is
+incomplete.
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
