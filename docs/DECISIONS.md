@@ -1,5 +1,77 @@
 # Decisions
 
+## D89.2: Separate complete and indeterminate fresh-heldout results (2026-08-10)
+
+Independent review confirms that D89.1 resolved the Stage 2 `not-applicable`
+semantics, public-preflight boundary, closed reason codes, HMAC custody and
+exact-key aggregate intent. It found one remaining contradiction: the single
+public confirmation-result schema required complete `480/240` execution and
+complete Stage 3/member evidence even when the result was INDETERMINATE, so a
+post-begin incomplete run could not be represented truthfully. D89.2 is a
+documentation/governance-only correction and does not implement the executor.
+
+The corrected contract remains
+`component-lifecycle-fresh-heldout-v1`, version `1`, with checksum
+`c794b5072682ee4d` and full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
+Recursive sorted-key canonical JSON, array-order preservation and SHA-256
+truncation to the first 16 lowercase hexadecimal characters remain in force.
+The exact self-referential contract-checksum schema constant is bound to the
+corrected header checksum and is excluded only from its own contract-hash
+input to avoid circularity. No other identity value is excluded.
+
+The post-begin public result is now an exact two-variant discriminated union:
+
+- `COMPLETE_CONFIRMATION_RESULT` permits only `PASS` or `FAIL`, requires valid
+  contract/report integrity, exactly 480 total and 240 hard simulations, 80
+  guarded, 80 unguarded, 80 representative-light, 80 Glass, 160 asymmetric,
+  80 forward and 80 swapped, all five complete member aggregates, complete
+  Stage 2 and complete Stage 3, and `indeterminateReasonCodes = []`.
+  PASS requires every Stage 2 gate status to be exactly `pass`. FAIL requires
+  otherwise complete and valid execution/report/provenance with at least one
+  Stage 2 gate status `fail` or `not-applicable`. Stage 3 remains mandatory and
+  diagnostic-only.
+- `INDETERMINATE_CONFIRMATION_RESULT` requires result `INDETERMINATE`, exists
+  only after confirmation begins with bank state `SPENT`, and carries only
+  frozen identities/provenance, successful preflight, custody metadata,
+  execution progress, a non-empty closed reason-code array, bounded integrity
+  objects and its own report checksum. It contains no member, Stage 2, Stage 3,
+  lifecycle, qualification, finish-method, W/L/D, component-disable,
+  final-integrity or partial outcome aggregate.
+
+Indeterminate progress freezes exact fields and nullability. Actual total and
+hard counts, each of the five actual member counts and actual role assignments,
+and asymmetric actual forward/swapped counts are integer-bounded fields or
+`null`. `progressCountsRecoverable = true` requires every actual field to be a
+bounded integer and requires: total equals the sum of all five member counts;
+hard equals the first three hard-member counts; and asymmetric member count
+equals forward plus swapped. `progressCountsRecoverable = false` requires all
+actual progress fields to be `null` and requires `INCOMPLETE_EXECUTION`;
+unrecoverable values are never fabricated as zero. No expected value is
+reinterpreted as completed progress.
+
+Both variants freeze exact constants for the contract, candidate, development
+protocol, D87 commit/report/hash, fixture/runtime and all five member positions,
+checksums, classifications, expected counts and expected role assignments.
+Contract-integrity and report-integrity error arrays are restricted inside each
+variant to their respective bounded enums; valid status requires an empty
+array, invalid status requires at least one applicable code.
+
+The D89 checksum `4341c50bb8e6e75f` and D89.1 checksum `f374481f64b99f01`
+remain superseded historical proposal identities and are not accepted as the
+corrected implementation-ready checksum. Candidate/configuration, D87
+evidence, V2/fixture/runtime identities, 80-seed/five-member topology,
+480/240 complete-run topology, Stage 2 thresholds/aggregation, Stage 3
+authority, preflight statuses/codes, INDETERMINATE reason codes, HMAC custody,
+SPENT boundary, no-retry/no-reuse and S1 dormant/non-default status are
+unchanged. No held-out material or execution is authorised.
+
+**D89.2 ACCEPTED.** The exact next task is:
+**implement and freeze the fresh-held-out confirmation executor, public
+preflight, complete aggregate report builder, indeterminate-attempt report
+builder and validators against synthetic/mock inputs only, with no fresh bank,
+held-out material or execution.**
+
 ## D89.1: Clarify fresh-heldout confirmation contract v1 (2026-08-10)
 
 Independent review accepts the substantive D89 governance decision but found

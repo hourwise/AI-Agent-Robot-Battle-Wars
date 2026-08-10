@@ -340,22 +340,25 @@ difference `-0.38333333333333997`) and asymmetric coverage is 80 forward/80
 swapped and pass. These remain authoritative whole-combat objectives and later
 milestone blockers; they do not reverse Stage 2 PASS and are not tuning inputs.
 
-D88 blocked fresh-held-out handoff because the confirmation contract was
-incomplete. D89 accepted
-`component-lifecycle-fresh-heldout-v1` version `1`; D89.1 corrected and
-rechecksummed it to `f374481f64b99f01`, freezing the 80-seed/480-simulation
-topology, 240 hard denominator, exact V2 Stage 2 gates, Stage 3
-diagnostic-only authority, PASS/FAIL/INDETERMINATE semantics, aggregate-only
-release schema, HMAC custody binding and confirmation-begin/spent boundary.
-The corrected contract makes below-10 component dominance factual
-`not-applicable` and non-passing, separates preflight rejection from
-post-begin INDETERMINATE, and freezes exact aggregate keys, types, enums and
-array order. No held-out bank, bank ID, commitment or seed exists; D89.1
-creates no held-out material and does not authorize confirmation execution.
+D88 recorded the earlier fresh-held-out governance blocker. D89 accepted
+`component-lifecycle-fresh-heldout-v1` version `1`; D89.1 corrected the Stage 2
+and preflight/result semantics to checksum `f374481f64b99f01`; and D89.2
+corrected the remaining incomplete-run contradiction to checksum
+`c794b5072682ee4d`, full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
+D89.2 freezes separate complete and indeterminate public result variants:
+complete PASS/FAIL retains exact 480/240 execution and complete aggregate
+evidence, while post-begin INDETERMINATE exposes only bounded execution
+progress and no partial combat aggregates. It also freezes exact nullable
+progress rules, exact member/identity constants, variant integrity enums and
+the per-variant report checksum rule. No held-out bank, bank ID, commitment or
+seed exists; D89.2 creates no held-out material and does not authorize
+confirmation execution.
 
 The exact next task is to implement and freeze the fresh-held-out confirmation
-executor, public preflight, aggregate-only report builder and validator against
-synthetic/mock inputs only, with no fresh bank, held-out material or execution.
+executor, public preflight, complete aggregate report builder,
+indeterminate-attempt report builder and validators against synthetic/mock
+inputs only, with no fresh bank, held-out material or execution.
 
 ### 0.2E status and current definition
 
@@ -393,12 +396,12 @@ expansion.
 evidence boundary. D83 registered the D82-selected S1 proposal, D84 passed
 Stage 1 semantic/unit verification, D85/D86 froze the corrected V2
 evaluation/report harness, D87 recorded accepted development evidence with
-Stage 2 PASS, D88 recorded the governance blocker, and D89 accepted the fresh
-held-out confirmation contract v1. No held-out bank or custody commitment
-exists. The exactly one next task is **implement and freeze the fresh-held-out
-confirmation executor, public preflight, aggregate-only report builder and validator
-against synthetic/mock inputs only, with no fresh bank, held-out material or
-execution**.
+Stage 2 PASS, D88 recorded the governance blocker, and D89-D89.2 accepted and
+corrected the fresh-held-out confirmation contract v1. No held-out bank or
+custody commitment exists. The exactly one next task is **implement and freeze
+the fresh-held-out confirmation executor, public preflight, complete aggregate
+report builder, indeterminate-attempt report builder and validators against
+synthetic/mock inputs only, with no fresh bank, held-out material or execution**.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred

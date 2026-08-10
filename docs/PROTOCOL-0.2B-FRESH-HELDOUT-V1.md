@@ -1,9 +1,9 @@
 # 0.2B Fresh Held-Out Confirmation Contract v1
 
-**Status:** Accepted by D89 and clarified by D89.1<br>
+**Status:** Accepted by D89 and clarified by D89.1/D89.2<br>
 **Contract ID:** `component-lifecycle-fresh-heldout-v1`<br>
 **Contract version:** `1`<br>
-**Contract checksum:** `f374481f64b99f01`
+**Contract checksum:** `c794b5072682ee4d`
 
 ## Purpose and authority
 
@@ -166,7 +166,7 @@ contract. Its eventual private payload binds, at minimum:
   "confirmationContract": {
     "contractId": "component-lifecycle-fresh-heldout-v1",
     "contractVersion": "1",
-    "contractChecksum": "f374481f64b99f01"
+    "contractChecksum": "c794b5072682ee4d"
   },
   "orderedPrivateSeeds": "private ordered array of exactly 80 simulator-valid seed integers"
 }
@@ -248,7 +248,7 @@ integrity/indeterminate condition, but an out-of-range Stage 3 value does not
 convert a Stage 2 PASS into FAIL. D87 Stage 3 observations remain frozen and
 are not cured, deleted or reinterpreted by confirmation.
 
-## Public preflight and confirmation result semantics
+## Public preflight and discriminated confirmation results
 
 The lifecycle has two distinct result phases. Public preflight occurs before
 private seed access. It validates every public identity, checksum, fixture and
@@ -268,75 +268,73 @@ others:
 The only public preflight statuses are `READY_FOR_PRIVATE_RELEASE` and
 `REJECTED_BEFORE_CONFIRMATION`. A rejected response is neither PASS, FAIL nor
 INDETERMINATE, does not spend the bank and is not a confirmation result. Its
-`reasonCodes` are a non-empty, deterministic array drawn only from this closed
-enum:
+`reasonCodes` are a non-empty, deterministic array drawn only from the closed
+preflight enum frozen in the canonical schema. A successful preflight is
+recorded in either post-begin result variant with
+`preflight.status = READY_FOR_PRIVATE_RELEASE` and an empty reason-code array.
+No rejected preflight is a confirmation report.
+
+After confirmation begins, the public report is an exact discriminated union
+of two variants. The discriminator is `resultKind` and has no third value:
 
 ```text
-CONTRACT_IDENTITY_MISMATCH
-CANDIDATE_IDENTITY_MISMATCH
-DEVELOPMENT_EVIDENCE_MISMATCH
-FIXTURE_RUNTIME_MISMATCH
-EXECUTOR_FREEZE_MISMATCH
-CUSTODIAN_METADATA_INVALID
-COMMITMENT_METADATA_INVALID
-ATTESTATION_NOT_ACCEPTED
-TOPOLOGY_BINDING_MISMATCH
-SCHEMA_VERSION_UNSUPPORTED
+COMPLETE_CONFIRMATION_RESULT
+INDETERMINATE_CONFIRMATION_RESULT
 ```
 
-The final public confirmation report records a successful preflight as
-`preflight.status = READY_FOR_PRIVATE_RELEASE` with an empty reason-code
-array. No rejected preflight is a confirmation report.
+### COMPLETE_CONFIRMATION_RESULT
 
-Exactly three confirmation result classes exist.
+This variant is the only variant that may contain combat aggregates. It is
+permitted only when the frozen execution and aggregate report are complete
+enough to make a trustworthy qualification decision. It requires
+`resultKind = "COMPLETE_CONFIRMATION_RESULT"`, `result = "PASS" | "FAIL"`,
+valid contract/report integrity, complete 480/240 execution and all five
+complete member, Stage 2 and Stage 3 structures.
 
-### PASS
+The exact counts are 480 total, 240 hard, 80 guarded, 80 unguarded, 80
+representative-light, 80 Glass Cannon, 160 asymmetric, 80 asymmetric forward
+and 80 asymmetric swapped. `indeterminateReasonCodes` is exactly `[]`.
 
-PASS requires exact candidate/configuration, contract/protocol/runtime/fixture
-identity, custodian metadata and commitment bindings, all expected 480
-simulations, exactly 240 hard simulations, exact role/member coverage, every
-applicable Stage 2 gate passing, complete Stage 3 factual output and valid
-contract/report integrity.
+PASS is permitted if and only if every Stage 2 gate status is exactly `pass`
+and all other contract, provenance, count, coverage, report and integrity
+requirements hold. FAIL is permitted if and only if execution, provenance and
+report integrity are complete and valid and at least one Stage 2 gate has
+status `fail` or `not-applicable`. Stage 3 remains mandatory and diagnostic-
+only for both PASS and FAIL; its out-of-range values never change Stage 2
+qualification.
 
-PASS means only:
+### INDETERMINATE_CONFIRMATION_RESULT
 
-**S1 passed the one-time fresh confirmation of the frozen 0.2B
-qualification/lifecycle protocol.**
+This variant requires
+`resultKind = "INDETERMINATE_CONFIRMATION_RESULT"` and
+`result = "INDETERMINATE"`. It exists only after confirmation begins, when the
+bank is already `SPENT`, and represents a post-begin run for which a
+trustworthy complete qualification decision cannot be released.
 
-It does not make S1 the default, establish general combat balance, erase
-Stage 3 development blockers, establish fairness/ranking/public readiness or
-begin 0.2E.
+It may contain zero through 480 completed simulations, zero through 240
+completed hard simulations, partial per-member execution progress and partial
+asymmetric forward/swapped progress. It contains no combat aggregates of any
+kind: no W/L/D, finish-method, lifecycle, qualification, component-disable,
+Stage 2, Stage 3, final-integrity or partial member-checksum evidence.
 
-### FAIL
+The public INDETERMINATE variant contains only frozen public
+identity/provenance, the successful preflight record, custody public
+metadata/commitment/attestation reference, exact execution-progress counts,
+the result, a non-empty closed reason-code array, bounded contract/report
+integrity status/error codes and its own deterministic report checksum.
+`nonPassingStage2GateIds` and all aggregate sections are absent.
 
-FAIL requires complete, valid execution/provenance/report integrity and one
-or more Stage 2 gates not having status `pass`. This includes a factual
-`not-applicable` gate status; it is non-passing but is not relabelled as an
-indeterminate or threshold-failure reason. Only failed/non-passing gate IDs
-and permitted aggregate observed facts may be released. Per-seed and
-per-match evidence remain private.
+If a trustworthy progress count cannot be recovered, the exact progress
+fields defined by the schema are `null`; zero must never be fabricated. The
+schema's `progressCountsRecoverable` flag is `true` only when every actual
+progress field is an integer and all count-consistency rules can be checked.
+It is `false` only when every actual progress field is `null`, and then
+`INCOMPLETE_EXECUTION` is required. Partial numeric progress is allowed only
+with `progressCountsRecoverable = true`.
 
-### INDETERMINATE
-
-INDETERMINATE is required when a trustworthy PASS/FAIL cannot be produced due
-to a defect after confirmation begins. Its reason codes are a closed,
-deterministically ordered enum:
-
-```text
-INCOMPLETE_EXECUTION
-INFRASTRUCTURE_RUNTIME_FAILURE
-POST_BEGIN_IDENTITY_PROVENANCE_MISMATCH
-CUSTODY_COMMITMENT_ENVELOPE_VERIFICATION_FAILURE
-MISSING_REQUIRED_AGGREGATE_FACTS
-MALFORMED_AGGREGATE_RESULT
-REPORT_INTEGRITY_FAILURE
-COUNT_COVERAGE_ORDER_FAILURE
-```
-
-The same code names are used for the corresponding failure class wherever it
-occurs. A post-begin defect yields INDETERMINATE and the bank is spent. A
-preflight rejection uses only the separate preflight enum above and is never
-relabelled INDETERMINATE. INDETERMINATE is not candidate FAIL.
+Both variants use the same recursive sorted-key public report checksum method,
+but each variant hashes its own exact object excluding only its own
+`reportChecksum` field. No timestamps or machine-local paths participate.
 
 ## Confirmation-begin and spent boundary
 
@@ -359,69 +357,79 @@ independent bank; D89 does not authorize it automatically.
 
 ## Aggregate-only public release schema
 
-The public confirmation result uses schema version `1` and is one exact JSON
-object. The complete concrete schema is the
-`releaseSchema.publicConfirmationResult` object in the canonical checksum input
-below. It freezes every property name, nesting level, array order, required key,
-primitive type, enum, nullability rule, array length and `additionalProperties:
-false` rule. The validator must reject a missing key, extra key, wrong type,
-wrong enum, wrong member/gate order, duplicate member ID, duplicate gate ID,
-inconsistent count or any forbidden private field at any nesting level.
+The public confirmation report uses schema version `1` and is the exact
+discriminated union in `releaseSchema.resultUnion` in the canonical checksum
+input below. Its two concrete schemas are
+`releaseSchema.completeConfirmationResult` and
+`releaseSchema.indeterminateConfirmationResult`. Each freezes every property
+name, nesting level, array order, required key, primitive type, enum,
+nullability rule, array length and `additionalProperties: false` rule.
 
-The top-level object has exactly these keys, in this canonical array order for
-the shape declaration (JSON object key order is canonicalized for hashing):
+The validator must reject a missing key, extra key, wrong type, wrong enum,
+wrong result discriminator, wrong member/gate order, duplicate member ID,
+duplicate gate ID, inconsistent count, invalid nullable-progress combination,
+or any forbidden private field at any nesting level.
+
+The complete variant has exactly these top-level keys, in this array order:
 
 ```text
-schemaVersion, preflight, confirmationContract, candidate,
+schemaVersion, resultKind, preflight, confirmationContract, candidate,
 developmentProtocol, d87, fixtureDefinition, runtime, custody, execution,
 members, stage2, stage3, result, nonPassingStage2GateIds,
 indeterminateReasonCodes, contractIntegrity, reportIntegrity, reportChecksum
 ```
 
-`members` is exactly five aggregate objects in this order: guarded mirror,
-unguarded mirror, representative-light mirror, Glass Cannon mirror and the
-asymmetric role-swapped member. The execution section separately freezes
-expected/actual total and hard counts, each member's expected/actual count and
-role coverage, and exactly 80 forward plus 80 swapped asymmetric coverage.
-Each member object has typed W/L/D, finish-method counts/rates, lifecycle
-counts, qualification counts, resisted count, first-round rates,
-terminal-disable incidence, mobility/weapon/utility counts and applicable
-Stage 2 gate results. No match, seed, replay, event or pairing record is in the
-schema.
+The INDETERMINATE variant has exactly these top-level keys:
 
-The Stage 2 section contains the qualification result and all hard-member,
-special and suite gate results. Each gate result has exactly `gateId`, `scope`,
-`memberId`, `observed`, `expectedRule`, `denominator` and `status`; `observed`
-is a numeric aggregate, `memberId` is a string for member/special gates and
-JSON `null` for suite gates, and status is exactly `pass`, `fail` or
-`not-applicable`. The top-level `nonPassingStage2GateIds` array is the
-deterministic concatenation of non-passing gate IDs in hard-member, special,
-then suite array order; `not-applicable` IDs are included.
+```text
+schemaVersion, resultKind, preflight, confirmationContract, candidate,
+developmentProtocol, d87, fixtureDefinition, runtime, custody,
+confirmationState, executionProgress, result, indeterminateReasonCodes,
+contractIntegrity, reportIntegrity, reportChecksum
+```
 
-The Stage 3 section contains all eight frozen hard diagnostics with observed
-value, denominator, expected rule and status (`pass`, `out-of-range` or
-`not-applicable`), hard denominator, component counts/shares, finite final
+Only the complete variant contains five member aggregate objects, Stage 2,
+Stage 3 or any combat-derived aggregate. The INDETERMINATE variant contains
+only progress counts and no partial combat evidence. Its exact nullable
+progress and count-consistency rules are frozen in the canonical input.
+
+The complete Stage 2 section contains every hard-member, special and suite
+gate. Each gate result has exactly `gateId`, `scope`, `memberId`, `observed`,
+`expectedRule`, `denominator` and `status`; `observed` is numeric, `memberId`
+is a string for member/special gates and JSON `null` for suite gates, and
+status is exactly `pass`, `fail` or `not-applicable`. The complete variant's
+`nonPassingStage2GateIds` array is the deterministic concatenation of
+non-passing gate IDs in hard-member, special, then suite array order;
+`not-applicable` IDs are included. It is empty for PASS and non-empty for
+FAIL.
+
+The complete Stage 3 section contains all eight frozen hard diagnostics with
+observed value, denominator, expected rule and status (`pass`, `out-of-range`
+or `not-applicable`), hard denominator, component counts/shares, finite final
 integrity aggregates, complete Glass diagnostic aggregates and asymmetric
-forward/swapped diagnostic aggregates. Stage 3 status never controls the
-confirmation result. `contractIntegrity` and `reportIntegrity` each have only
-`status` (`valid` or `invalid`) and a bounded public `errorCodes` enum array;
-they contain no private diagnostic text.
+forward/swapped diagnostic aggregates. Stage 3 never controls confirmation
+PASS/FAIL.
 
-The only confirmation result values are `PASS`, `FAIL` and `INDETERMINATE`.
-The public release must not contain individual seeds, seed order, seed indexes
-mapped to results, generation entropy/input, the HMAC secret, per-seed results,
+Both variants contain bounded contract/report integrity objects. For either
+object, `status = valid` requires `errorCodes = []`; `status = invalid`
+requires at least one applicable code from that variant's closed enum. No
+private diagnostic text is released.
+
+Neither variant may contain individual seeds, seed order, seed indexes mapped
+to results, generation entropy/input, the HMAC secret, per-seed results,
 per-match records, replay records, detailed event streams, seed/result pairing
 material, private diagnostic text or an optional hidden debug appendix. The
-closed forbidden-field list and the exact recursive validator rules are also
-part of the canonical checksum input below.
+closed forbidden-field list and recursive exact-key rules are part of the
+canonical checksum input.
 
 ## Deterministic public report checksum
 
-The public report checksum is calculated over canonical aggregate result
-content excluding its own checksum field. It uses recursive sorted-key
-canonical JSON, preserves array order, and uses SHA-256 with the first 16
-lowercase hexadecimal characters. Operator timestamps and machine-local paths
-must not affect the result checksum.
+Each result variant has its own deterministic public report checksum. The
+checksum is calculated over that exact variant object excluding only its own
+`reportChecksum` field. It uses recursive sorted-key canonical JSON, preserves
+array order, and uses SHA-256 with the first 16 lowercase hexadecimal
+characters. Operator timestamps and machine-local paths must not affect either
+variant checksum.
 
 ## Custodian attestation
 
@@ -451,8 +459,9 @@ fresh independent sample.
 
 This document does not create an execution command or implement a runner. The
 next task is the synthetic/mock-only implementation and freeze of the
-confirmation executor, public preflight, aggregate-only report builder and validator,
-with no fresh bank, held-out material or execution.
+confirmation executor, public preflight, complete aggregate report builder,
+indeterminate-attempt report builder and validators, with no fresh bank,
+held-out material or execution.
 
 ## Canonical checksum input
 
@@ -460,6 +469,15 @@ The following complete object is the checksum input. The checksum is excluded
 from its own input. It is serialized with the repository's recursive
 sorted-key canonical JSON function, preserving array order, hashed with
 SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
+
+The released result schemas must also carry the exact contract checksum, so the
+four self-referential copies are excluded as the contract's own checksum
+fields: the complete-schema checksum `const`, the indeterminate-schema
+checksum `const`,
+`releaseSchema.identityConstants.confirmationContractChecksum`, and
+`releaseSchema.contractChecksumSelfBinding.exactReleasedValue`. These are the
+only excluded paths. All union, identity, progress, firewall, integrity and
+rule content remains in the canonical input.
 
 ```json
 {
@@ -772,6 +790,45 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
   },
   "resultSemantics": {
     "classes": ["PASS", "FAIL", "INDETERMINATE"],
+    "resultKindDiscriminator": {
+      "property": "resultKind",
+      "values": ["COMPLETE_CONFIRMATION_RESULT", "INDETERMINATE_CONFIRMATION_RESULT"]
+    },
+    "completeVariant": {
+      "resultKind": "COMPLETE_CONFIRMATION_RESULT",
+      "allowedResults": ["PASS", "FAIL"],
+      "requiresActualTotalSimulations": 480,
+      "requiresActualHardSimulations": 240,
+      "requiresMemberSimulations": {
+        "bulwark-guarded-mirror": 80,
+        "bulwark-unguarded-mirror": 80,
+        "representative-light-mirror": 80,
+        "glass-cannon-mirror": 80,
+        "bulwark-vs-glass-cannon": 160
+      },
+      "requiresAsymmetricForward": 80,
+      "requiresAsymmetricSwapped": 80,
+      "indeterminateReasonCodes": [],
+      "contractIntegrity": "valid",
+      "reportIntegrity": "valid",
+      "requiresCompleteMembersStage2Stage3": true
+    },
+    "indeterminateVariant": {
+      "resultKind": "INDETERMINATE_CONFIRMATION_RESULT",
+      "result": "INDETERMINATE",
+      "confirmationMustHaveBegun": true,
+      "bankState": "SPENT",
+      "requiresNonEmptyIndeterminateReasonCodes": true,
+      "allowsActualTotalRange": [0, 480],
+      "allowsActualHardRange": [0, 240],
+      "partialCombatAggregates": false,
+      "aggregateSectionsAbsent": [
+        "members",
+        "stage2",
+        "stage3",
+        "nonPassingStage2GateIds"
+      ]
+    },
     "publicPreflight": {
       "statuses": ["READY_FOR_PRIVATE_RELEASE", "REJECTED_BEFORE_CONFIRMATION"],
       "rejectionIsConfirmationResult": false,
@@ -815,6 +872,7 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
       "COUNT_COVERAGE_ORDER_FAILURE"
     ],
     "indeterminateRequiresConfirmationBegan": true,
+    "stage3MandatoryOnlyForCompleteVariant": true,
     "stage3DeterminesConfirmation": false,
     "passDoesNotPromoteDefault": true,
     "passDoesNotBegin02E": true
@@ -838,11 +896,25 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
   },
   "releaseSchema": {
     "resultSchemaVersion": "1",
-    "publicConfirmationResult": {
+    "resultUnion": {
+      "oneOf": [
+        { "$ref": "#/completeConfirmationResult" },
+        { "$ref": "#/indeterminateConfirmationResult" }
+      ],
+      "discriminator": {
+        "propertyName": "resultKind",
+        "mapping": {
+          "COMPLETE_CONFIRMATION_RESULT": "#/completeConfirmationResult",
+          "INDETERMINATE_CONFIRMATION_RESULT": "#/indeterminateConfirmationResult"
+        }
+      }
+    },
+    "completeConfirmationResult": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "schemaVersion",
+        "resultKind",
         "preflight",
         "confirmationContract",
         "candidate",
@@ -864,6 +936,7 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
       ],
       "properties": {
         "schemaVersion": { "type": "string", "const": "1" },
+        "resultKind": { "type": "string", "const": "COMPLETE_CONFIRMATION_RESULT" },
         "preflight": { "$ref": "#/$defs/successfulPreflight" },
         "confirmationContract": { "$ref": "#/$defs/contractIdentity" },
         "candidate": { "$ref": "#/$defs/candidateIdentity" },
@@ -877,13 +950,115 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
           "type": "array",
           "minItems": 5,
           "maxItems": 5,
-          "items": { "$ref": "#/$defs/memberAggregate" }
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/memberAggregate" },
+                {
+                  "properties": {
+                    "memberId": { "const": "bulwark-guarded-mirror" },
+                    "memberChecksum": { "const": "a713b1e15f5730eb" },
+                    "classification": { "const": "hard-acceptance" },
+                    "expectedSimulations": { "const": 80 },
+                    "actualSimulations": { "const": 80 },
+                    "roleCoverage": {
+                      "properties": {
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/memberAggregate" },
+                {
+                  "properties": {
+                    "memberId": { "const": "bulwark-unguarded-mirror" },
+                    "memberChecksum": { "const": "2ad826660516ea92" },
+                    "classification": { "const": "hard-acceptance" },
+                    "expectedSimulations": { "const": 80 },
+                    "actualSimulations": { "const": 80 },
+                    "roleCoverage": {
+                      "properties": {
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/memberAggregate" },
+                {
+                  "properties": {
+                    "memberId": { "const": "representative-light-mirror" },
+                    "memberChecksum": { "const": "969b24090087c25b" },
+                    "classification": { "const": "hard-acceptance" },
+                    "expectedSimulations": { "const": 80 },
+                    "actualSimulations": { "const": 80 },
+                    "roleCoverage": {
+                      "properties": {
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/memberAggregate" },
+                {
+                  "properties": {
+                    "memberId": { "const": "glass-cannon-mirror" },
+                    "memberChecksum": { "const": "fbb565ffd1008562" },
+                    "classification": { "const": "diagnostic" },
+                    "expectedSimulations": { "const": 80 },
+                    "actualSimulations": { "const": 80 },
+                    "roleCoverage": {
+                      "properties": {
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/memberAggregate" },
+                {
+                  "properties": {
+                    "memberId": { "const": "bulwark-vs-glass-cannon" },
+                    "memberChecksum": { "const": "0290f77353a407f4" },
+                    "classification": { "const": "diagnostic" },
+                    "expectedSimulations": { "const": 160 },
+                    "actualSimulations": { "const": 160 },
+                    "roleCoverage": {
+                      "properties": {
+                        "expectedRoleAssignments": { "const": 2 },
+                        "actualRoleAssignments": { "const": 2 }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "items": false
         },
         "stage2": { "$ref": "#/$defs/stage2Aggregate" },
         "stage3": { "$ref": "#/$defs/stage3Aggregate" },
         "result": {
           "type": "string",
-          "enum": ["PASS", "FAIL", "INDETERMINATE"]
+          "enum": ["PASS", "FAIL"]
         },
         "nonPassingStage2GateIds": {
           "type": "array",
@@ -892,6 +1067,8 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
         },
         "indeterminateReasonCodes": {
           "type": "array",
+          "minItems": 0,
+          "maxItems": 0,
           "items": {
             "type": "string",
             "enum": [
@@ -907,13 +1084,29 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
           },
           "uniqueItems": true
         },
-        "contractIntegrity": { "$ref": "#/$defs/integrity" },
-        "reportIntegrity": { "$ref": "#/$defs/integrity" },
+        "contractIntegrity": { "$ref": "#/$defs/contractIntegrity" },
+        "reportIntegrity": { "$ref": "#/$defs/reportIntegrity" },
         "reportChecksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{16}$"
         }
       },
+      "allOf": [
+        {
+          "if": { "properties": { "result": { "const": "PASS" } } },
+          "then": { "properties": { "nonPassingStage2GateIds": { "maxItems": 0 } } }
+        },
+        {
+          "if": { "properties": { "result": { "const": "FAIL" } } },
+          "then": { "properties": { "nonPassingStage2GateIds": { "minItems": 1 } } }
+        },
+        {
+          "properties": {
+            "contractIntegrity": { "properties": { "status": { "const": "valid" } } },
+            "reportIntegrity": { "properties": { "status": { "const": "valid" } } }
+          }
+        }
+      ],
       "$defs": {
         "contractIdentity": {
           "type": "object",
@@ -922,7 +1115,10 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
           "properties": {
             "id": { "type": "string", "const": "component-lifecycle-fresh-heldout-v1" },
             "version": { "type": "string", "const": "1" },
-            "checksum": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+            "checksum": {
+              "type": "string",
+              "const": "c794b5072682ee4d"
+            }
           }
         },
         "candidateIdentity": {
@@ -952,9 +1148,15 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
           "additionalProperties": false,
           "required": ["commit", "reportChecksum", "jsonSha256"],
           "properties": {
-            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "commit": {
+              "type": "string",
+              "const": "77090e130f549022d52268b55bcc1218c0c75b01"
+            },
             "reportChecksum": { "type": "string", "const": "93ec18446d27a13f" },
-            "jsonSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            "jsonSha256": {
+              "type": "string",
+              "const": "0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef"
+            }
           }
         },
         "fixtureIdentity": {
@@ -1037,7 +1239,79 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
               "type": "array",
               "minItems": 5,
               "maxItems": 5,
-              "items": { "$ref": "#/$defs/memberCoverage" }
+              "prefixItems": [
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberCoverage" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-guarded-mirror" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualSimulations": { "const": 80 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberCoverage" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-unguarded-mirror" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualSimulations": { "const": 80 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberCoverage" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "representative-light-mirror" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualSimulations": { "const": 80 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberCoverage" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "glass-cannon-mirror" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualSimulations": { "const": 80 },
+                        "actualRoleAssignments": { "const": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberCoverage" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-vs-glass-cannon" },
+                        "expectedSimulations": { "const": 160 },
+                        "expectedRoleAssignments": { "const": 2 },
+                        "actualSimulations": { "const": 160 },
+                        "actualRoleAssignments": { "const": 2 }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "items": false
             },
             "expectedAsymmetricForward": { "type": "integer", "const": 80 },
             "actualAsymmetricForward": { "type": "integer", "const": 80 },
@@ -1459,6 +1733,76 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
             }
           }
         },
+        "contractIntegrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "errorCodes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["valid", "invalid"] },
+            "errorCodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CONTRACT_RESULT_SHAPE_MISMATCH",
+                  "CONTRACT_IDENTITY_MISMATCH",
+                  "CONTRACT_POLICY_MISMATCH",
+                  "FORBIDDEN_PRIVATE_FIELD_PRESENT"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "status": { "const": "valid" },
+                "errorCodes": { "maxItems": 0 }
+              }
+            },
+            {
+              "properties": {
+                "status": { "const": "invalid" },
+                "errorCodes": { "minItems": 1 }
+              }
+            }
+          ]
+        },
+        "reportIntegrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "errorCodes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["valid", "invalid"] },
+            "errorCodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "REPORT_RESULT_SHAPE_MISMATCH",
+                  "REPORT_INTEGRITY_HASH_MISMATCH",
+                  "REPORT_PROVENANCE_MISMATCH",
+                  "REPORT_AGGREGATE_INCONSISTENCY"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "status": { "const": "valid" },
+                "errorCodes": { "maxItems": 0 }
+              }
+            },
+            {
+              "properties": {
+                "status": { "const": "invalid" },
+                "errorCodes": { "minItems": 1 }
+              }
+            }
+          ]
+        },
         "integrity": {
           "type": "object",
           "additionalProperties": false,
@@ -1467,12 +1811,440 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
             "status": { "type": "string", "enum": ["valid", "invalid"] },
             "errorCodes": {
               "type": "array",
-              "items": { "type": "string" },
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CONTRACT_RESULT_SHAPE_MISMATCH",
+                  "CONTRACT_IDENTITY_MISMATCH",
+                  "CONTRACT_POLICY_MISMATCH",
+                  "FORBIDDEN_PRIVATE_FIELD_PRESENT",
+                  "REPORT_RESULT_SHAPE_MISMATCH",
+                  "REPORT_INTEGRITY_HASH_MISMATCH",
+                  "REPORT_PROVENANCE_MISMATCH",
+                  "REPORT_AGGREGATE_INCONSISTENCY"
+                ]
+              },
               "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "status": { "const": "valid" },
+                "errorCodes": { "maxItems": 0 }
+              }
+            },
+            {
+              "properties": {
+                "status": { "const": "invalid" },
+                "errorCodes": { "minItems": 1 }
+              }
+            }
+          ]
+        },
+        "rate": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "indeterminateConfirmationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "resultKind",
+        "preflight",
+        "confirmationContract",
+        "candidate",
+        "developmentProtocol",
+        "d87",
+        "fixtureDefinition",
+        "runtime",
+        "custody",
+        "confirmationState",
+        "executionProgress",
+        "result",
+        "indeterminateReasonCodes",
+        "contractIntegrity",
+        "reportIntegrity",
+        "reportChecksum"
+      ],
+      "properties": {
+        "schemaVersion": { "type": "string", "const": "1" },
+        "resultKind": { "type": "string", "const": "INDETERMINATE_CONFIRMATION_RESULT" },
+        "preflight": { "$ref": "#/$defs/successfulPreflight" },
+        "confirmationContract": {
+          "$ref": "#/$defs/contractIdentity"
+        },
+        "candidate": { "$ref": "#/$defs/candidateIdentity" },
+        "developmentProtocol": {
+          "$ref": "#/$defs/protocolIdentity"
+        },
+        "d87": { "$ref": "#/$defs/d87Identity" },
+        "fixtureDefinition": {
+          "$ref": "#/$defs/fixtureIdentity"
+        },
+        "runtime": { "$ref": "#/$defs/runtimeIdentity" },
+        "custody": { "$ref": "#/$defs/custodyAggregate" },
+        "confirmationState": { "type": "string", "const": "SPENT" },
+        "executionProgress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expectedTotalSimulations",
+            "actualTotalSimulations",
+            "expectedHardSimulations",
+            "actualHardSimulations",
+            "progressCountsRecoverable",
+            "memberProgress",
+            "expectedAsymmetricForward",
+            "actualAsymmetricForward",
+            "expectedAsymmetricSwapped",
+            "actualAsymmetricSwapped"
+          ],
+          "properties": {
+            "expectedTotalSimulations": { "type": "integer", "const": 480 },
+            "actualTotalSimulations": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 480
+            },
+            "expectedHardSimulations": { "type": "integer", "const": 240 },
+            "actualHardSimulations": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 240
+            },
+            "progressCountsRecoverable": { "type": "boolean" },
+            "memberProgress": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "prefixItems": [
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberProgress" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-guarded-mirror" },
+                        "memberChecksum": { "const": "a713b1e15f5730eb" },
+                        "classification": { "const": "hard-acceptance" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualCompletedSimulations": { "maximum": 80 },
+                        "actualRoleAssignments": { "maximum": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberProgress" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-unguarded-mirror" },
+                        "memberChecksum": { "const": "2ad826660516ea92" },
+                        "classification": { "const": "hard-acceptance" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualCompletedSimulations": { "maximum": 80 },
+                        "actualRoleAssignments": { "maximum": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberProgress" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "representative-light-mirror" },
+                        "memberChecksum": { "const": "969b24090087c25b" },
+                        "classification": { "const": "hard-acceptance" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualCompletedSimulations": { "maximum": 80 },
+                        "actualRoleAssignments": { "maximum": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberProgress" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "glass-cannon-mirror" },
+                        "memberChecksum": { "const": "fbb565ffd1008562" },
+                        "classification": { "const": "diagnostic" },
+                        "expectedSimulations": { "const": 80 },
+                        "expectedRoleAssignments": { "const": 1 },
+                        "actualCompletedSimulations": { "maximum": 80 },
+                        "actualRoleAssignments": { "maximum": 1 }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "allOf": [
+                    { "$ref": "#/$defs/memberProgress" },
+                    {
+                      "properties": {
+                        "memberId": { "const": "bulwark-vs-glass-cannon" },
+                        "memberChecksum": { "const": "0290f77353a407f4" },
+                        "classification": { "const": "diagnostic" },
+                        "expectedSimulations": { "const": 160 },
+                        "expectedRoleAssignments": { "const": 2 },
+                        "actualCompletedSimulations": { "maximum": 160 },
+                        "actualRoleAssignments": { "maximum": 2 }
+                      }
+                    }
+                  ]
+                }
+              ],
+              "items": false
+            },
+            "expectedAsymmetricForward": { "type": "integer", "const": 80 },
+            "actualAsymmetricForward": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 80
+            },
+            "expectedAsymmetricSwapped": { "type": "integer", "const": 80 },
+            "actualAsymmetricSwapped": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 80
             }
           }
         },
-        "rate": { "type": "number", "minimum": 0, "maximum": 1 }
+        "result": { "type": "string", "const": "INDETERMINATE" },
+        "indeterminateReasonCodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "INCOMPLETE_EXECUTION",
+              "INFRASTRUCTURE_RUNTIME_FAILURE",
+              "POST_BEGIN_IDENTITY_PROVENANCE_MISMATCH",
+              "CUSTODY_COMMITMENT_ENVELOPE_VERIFICATION_FAILURE",
+              "MISSING_REQUIRED_AGGREGATE_FACTS",
+              "MALFORMED_AGGREGATE_RESULT",
+              "REPORT_INTEGRITY_FAILURE",
+              "COUNT_COVERAGE_ORDER_FAILURE"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "contractIntegrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "errorCodes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["valid", "invalid"] },
+            "errorCodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CONTRACT_RESULT_SHAPE_MISMATCH",
+                  "CONTRACT_IDENTITY_MISMATCH",
+                  "CONTRACT_POLICY_MISMATCH",
+                  "FORBIDDEN_PRIVATE_FIELD_PRESENT"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "status": { "const": "valid" },
+                "errorCodes": { "maxItems": 0 }
+              }
+            },
+            {
+              "properties": {
+                "status": { "const": "invalid" },
+                "errorCodes": { "minItems": 1 }
+              }
+            }
+          ]
+        },
+        "reportIntegrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "errorCodes"],
+          "properties": {
+            "status": { "type": "string", "enum": ["valid", "invalid"] },
+            "errorCodes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "REPORT_RESULT_SHAPE_MISMATCH",
+                  "REPORT_INTEGRITY_HASH_MISMATCH",
+                  "REPORT_PROVENANCE_MISMATCH",
+                  "REPORT_AGGREGATE_INCONSISTENCY"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "status": { "const": "valid" },
+                "errorCodes": { "maxItems": 0 }
+              }
+            },
+            {
+              "properties": {
+                "status": { "const": "invalid" },
+                "errorCodes": { "minItems": 1 }
+              }
+            }
+          ]
+        },
+        "reportChecksum": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      },
+      "$defs": {
+        "successfulPreflight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reasonCodes"],
+          "properties": {
+            "status": { "type": "string", "const": "READY_FOR_PRIVATE_RELEASE" },
+            "reasonCodes": {
+              "type": "array",
+              "maxItems": 0,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "contractIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "checksum"],
+          "properties": {
+            "id": { "type": "string", "const": "component-lifecycle-fresh-heldout-v1" },
+            "version": { "type": "string", "const": "1" },
+            "checksum": { "type": "string", "const": "c794b5072682ee4d" }
+          }
+        },
+        "candidateIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "checksum"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "const": "component-impact-armour-band-replacement-v1"
+            },
+            "checksum": { "type": "string", "const": "a5bc28b5d95e34c0" }
+          }
+        },
+        "protocolIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version", "checksum"],
+          "properties": {
+            "id": { "type": "string", "const": "component-lifecycle-development-v2" },
+            "version": { "type": "string", "const": "2" },
+            "checksum": { "type": "string", "const": "f92aece1c65d9134" }
+          }
+        },
+        "d87Identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["commit", "reportChecksum", "jsonSha256"],
+          "properties": {
+            "commit": {
+              "type": "string",
+              "const": "77090e130f549022d52268b55bcc1218c0c75b01"
+            },
+            "reportChecksum": { "type": "string", "const": "93ec18446d27a13f" },
+            "jsonSha256": {
+              "type": "string",
+              "const": "0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef"
+            }
+          }
+        },
+        "fixtureIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "checksum"],
+          "properties": {
+            "id": { "type": "string", "const": "component-lifecycle-v1" },
+            "checksum": { "type": "string", "const": "ffc11deb47e6049f" }
+          }
+        },
+        "runtimeIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["simulatorVersion", "rulesetVersion", "catalogueVersion"],
+          "properties": {
+            "simulatorVersion": { "type": "string", "const": "0.2.0" },
+            "rulesetVersion": { "type": "string", "const": "0.2.0" },
+            "catalogueVersion": { "type": "string", "const": "1" }
+          }
+        },
+        "custodyAggregate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bankId",
+            "privateBankSchemaVersion",
+            "generationProtocolVersion",
+            "seedCount",
+            "commitmentAlgorithm",
+            "orderedPayloadCommitment",
+            "custodianAttestationReference",
+            "custodianAttestationStatus"
+          ],
+          "properties": {
+            "bankId": { "type": "string", "minLength": 1 },
+            "privateBankSchemaVersion": { "type": "string", "minLength": 1 },
+            "generationProtocolVersion": { "type": "string", "minLength": 1 },
+            "seedCount": { "type": "integer", "const": 80 },
+            "commitmentAlgorithm": { "type": "string", "const": "HMAC-SHA-256" },
+            "orderedPayloadCommitment": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "custodianAttestationReference": { "type": "string", "minLength": 1 },
+            "custodianAttestationStatus": { "type": "string", "const": "accepted" }
+          }
+        },
+        "memberProgress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "memberId",
+            "memberChecksum",
+            "classification",
+            "expectedSimulations",
+            "actualCompletedSimulations",
+            "expectedRoleAssignments",
+            "actualRoleAssignments"
+          ],
+          "properties": {
+            "memberId": { "type": "string", "minLength": 1 },
+            "memberChecksum": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+            "classification": {
+              "type": "string",
+              "enum": ["hard-acceptance", "diagnostic"]
+            },
+            "expectedSimulations": { "type": "integer", "enum": [80, 160] },
+            "actualCompletedSimulations": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 160
+            },
+            "expectedRoleAssignments": { "type": "integer", "enum": [1, 2] },
+            "actualRoleAssignments": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        }
       }
     },
     "preflightResult": {
@@ -1534,6 +2306,190 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
       "nonPassingStage2GateIds": "hardMemberGates then specialGates then suiteGates, retaining source order",
       "reasonCodes": "closed enum declaration order"
     },
+    "variantFieldSets": {
+      "complete": [
+        "schemaVersion",
+        "resultKind",
+        "preflight",
+        "confirmationContract",
+        "candidate",
+        "developmentProtocol",
+        "d87",
+        "fixtureDefinition",
+        "runtime",
+        "custody",
+        "execution",
+        "members",
+        "stage2",
+        "stage3",
+        "result",
+        "nonPassingStage2GateIds",
+        "indeterminateReasonCodes",
+        "contractIntegrity",
+        "reportIntegrity",
+        "reportChecksum"
+      ],
+      "indeterminate": [
+        "schemaVersion",
+        "resultKind",
+        "preflight",
+        "confirmationContract",
+        "candidate",
+        "developmentProtocol",
+        "d87",
+        "fixtureDefinition",
+        "runtime",
+        "custody",
+        "confirmationState",
+        "executionProgress",
+        "result",
+        "indeterminateReasonCodes",
+        "contractIntegrity",
+        "reportIntegrity",
+        "reportChecksum"
+      ],
+      "indeterminateForbiddenAggregateSections": [
+        "members",
+        "stage2",
+        "stage3",
+        "nonPassingStage2GateIds"
+      ]
+    },
+    "indeterminateProgressRules": {
+      "actualFields": [
+        "executionProgress.actualTotalSimulations",
+        "executionProgress.actualHardSimulations",
+        "executionProgress.memberProgress[*].actualCompletedSimulations",
+        "executionProgress.memberProgress[*].actualRoleAssignments",
+        "executionProgress.actualAsymmetricForward",
+        "executionProgress.actualAsymmetricSwapped"
+      ],
+      "nullableFields": [
+        "executionProgress.actualTotalSimulations",
+        "executionProgress.actualHardSimulations",
+        "executionProgress.memberProgress[*].actualCompletedSimulations",
+        "executionProgress.memberProgress[*].actualRoleAssignments",
+        "executionProgress.actualAsymmetricForward",
+        "executionProgress.actualAsymmetricSwapped"
+      ],
+      "recoverableTrue": "every actual field is an integer within its exact bound and all count-consistency rules pass",
+      "recoverableFalse": "every actual field is null and INCOMPLETE_EXECUTION is present",
+      "partialNumericProgressRequiresRecoverableTrue": true,
+      "countEqualities": [
+        "actualTotalSimulations equals the sum of the five actual member completed-simulation counts",
+        "actualHardSimulations equals the sum of the guarded, unguarded and representative-light actual member counts",
+        "bulwark-vs-glass-cannon actual member count equals actualAsymmetricForward plus actualAsymmetricSwapped"
+      ],
+      "bounds": [
+        "actualTotalSimulations is integer 0..480 or null",
+        "actualHardSimulations is integer 0..240 or null",
+        "guarded, unguarded, representative-light and Glass actual member counts are integer 0..80 or null",
+        "bulwark-vs-glass-cannon actual member count is integer 0..160 or null",
+        "hard-member actual role assignments are integer 0..1 or null",
+        "diagnostic asymmetric actual role assignments are integer 0..2 or null",
+        "actualAsymmetricForward is integer 0..80 or null",
+        "actualAsymmetricSwapped is integer 0..80 or null"
+      ],
+      "noInference": "expected values never substitute for actual values and unrecoverable values are null, never fabricated zero"
+    },
+    "resultVariantIntegrityRules": {
+      "complete": [
+        "resultKind is COMPLETE_CONFIRMATION_RESULT",
+        "result is PASS or FAIL",
+        "contractIntegrity.status is valid",
+        "reportIntegrity.status is valid",
+        "all execution/member/stage2/stage3 structures are complete",
+        "indeterminateReasonCodes is empty"
+      ],
+      "indeterminate": [
+        "resultKind is INDETERMINATE_CONFIRMATION_RESULT",
+        "result is INDETERMINATE",
+        "confirmation began and bank state is SPENT",
+        "indeterminateReasonCodes is non-empty",
+        "incomplete/progress counts are permitted",
+        "no combat aggregate fields exist",
+        "contractIntegrity and reportIntegrity may be valid or invalid subject to their bounded enums"
+      ]
+    },
+    "partialCombatAggregateFields": [
+      "outcomes",
+      "finishMethods",
+      "lifecycle",
+      "qualification",
+      "resistedTransitions",
+      "firstRoundRates",
+      "terminalDisableIncidence",
+      "componentDisableCounts",
+      "stage2Gates",
+      "stage2",
+      "stage3",
+      "finalIntegrity",
+      "memberOutcomeChecksum"
+    ],
+    "identityConstants": {
+      "confirmationContractId": "component-lifecycle-fresh-heldout-v1",
+      "confirmationContractVersion": "1",
+      "confirmationContractChecksum": "c794b5072682ee4d",
+      "candidateId": "component-impact-armour-band-replacement-v1",
+      "candidateChecksum": "a5bc28b5d95e34c0",
+      "developmentProtocolId": "component-lifecycle-development-v2",
+      "developmentProtocolVersion": "2",
+      "developmentProtocolChecksum": "f92aece1c65d9134",
+      "d87Commit": "77090e130f549022d52268b55bcc1218c0c75b01",
+      "d87ReportChecksum": "93ec18446d27a13f",
+      "d87JsonSha256": "0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef",
+      "fixtureId": "component-lifecycle-v1",
+      "fixtureChecksum": "ffc11deb47e6049f",
+      "simulatorVersion": "0.2.0",
+      "rulesetVersion": "0.2.0",
+      "catalogueVersion": "1"
+    },
+    "memberConstantsInCanonicalOrder": [
+      {
+        "memberId": "bulwark-guarded-mirror",
+        "memberChecksum": "a713b1e15f5730eb",
+        "classification": "hard-acceptance",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "bulwark-unguarded-mirror",
+        "memberChecksum": "2ad826660516ea92",
+        "classification": "hard-acceptance",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "representative-light-mirror",
+        "memberChecksum": "969b24090087c25b",
+        "classification": "hard-acceptance",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "glass-cannon-mirror",
+        "memberChecksum": "fbb565ffd1008562",
+        "classification": "diagnostic",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "bulwark-vs-glass-cannon",
+        "memberChecksum": "0290f77353a407f4",
+        "classification": "diagnostic",
+        "expectedSimulations": 160,
+        "expectedRoleAssignments": 2
+      }
+    ],
+    "contractChecksumSelfBinding": {
+      "schemaPaths": [
+        "releaseSchema.completeConfirmationResult.$defs.contractIdentity.properties.checksum.const",
+        "releaseSchema.indeterminateConfirmationResult.$defs.contractIdentity.properties.checksum.const"
+      ],
+      "exactReleasedValue": "c794b5072682ee4d",
+      "selfReferentialValueExcludedFromCanonicalHash": true,
+      "noOtherIdentityValueExcluded": true
+    },
     "contractIntegrityErrorCodes": [
       "CONTRACT_RESULT_SHAPE_MISMATCH",
       "CONTRACT_IDENTITY_MISMATCH",
@@ -1586,6 +2542,10 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
   "reportChecksum": {
     "algorithm": "recursive-sorted-key-canonical-json-sha256-first-16-lowercase-hex",
     "excludeOwnChecksum": true,
+    "variantScoped": true,
+    "variantField": "resultKind",
+    "completeReportChecksumExcludesOnly": "reportChecksum on COMPLETE_CONFIRMATION_RESULT",
+    "indeterminateReportChecksumExcludesOnly": "reportChecksum on INDETERMINATE_CONFIRMATION_RESULT",
     "preserveArrayOrder": true,
     "excludeOperatorTimestamps": true,
     "excludeMachineLocalPaths": true
@@ -1617,7 +2577,9 @@ SHA-256, and truncated to the first 16 lowercase hexadecimal characters.
 }
 ```
 
-The recorded checksum is `f374481f64b99f01`. The pre-D89.1 checksum
-`4341c50bb8e6e75f` is historical and is not accepted for the corrected
-contract. No bank ID, HMAC secret,
+The recorded checksum is `c794b5072682ee4d` with full canonical-input
+SHA-256 `c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
+The D89 checksum `4341c50bb8e6e75f` and D89.1 checksum
+`f374481f64b99f01` are superseded historical proposal identities and are not
+accepted as the corrected implementation-ready checksum. No bank ID, HMAC secret,
 commitment, seed or attestation is created by D89.
