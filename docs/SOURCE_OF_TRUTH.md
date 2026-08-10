@@ -1,8 +1,10 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-09 from starting commit `14893788b16811c31767f594e90dca22e56ab63c`
-> on `agent/0.2b-v2-evaluation-harness`. This file is a concise routing summary. The
-> linked source, tests, ADRs and decision log remain the detailed authority.
+> Audited 2026-08-10 for D90 from exact starting commit
+> `1d1bc7ecb70f1a19d4866beb72d9128ed235e9aa` on
+> `agent/0.2b-fresh-heldout-executor-freeze`. This file is a concise routing
+> summary. The linked source, tests, ADRs and decision log remain the detailed
+> authority.
 
 ## Product purpose
 
@@ -208,12 +210,15 @@ D88 historically identified the missing fresh-held-out confirmation-contract
 blocker; D89 created the contract, and D89.1/D89.2 corrected it. The
 confirmation-contract governance blocker is now resolved. No fresh held-out
 bank, commitment or seed exists yet, and confirmation execution remains
-unauthorised. The exact next task is:
+unauthorised. D90 froze the synthetic/mock-only executor, public preflight,
+one-shot spent session, complete/indeterminate aggregate builders and
+validators with executor manifest checksum `b16c8a2955c57718`. The exact next
+task is:
 
-**Implement and freeze the fresh-held-out confirmation executor, public
-preflight, complete aggregate report builder, indeterminate-attempt report
-builder and validators against synthetic/mock inputs only, with no fresh bank,
-held-out material and no execution.**
+**Perform the independent final pre-custody freeze audit of the D89.2 contract
+and D90 executor implementation, bind the exact executor source/commit
+identity, and prepare the external custodian handoff package without
+generating, requesting or accessing any fresh held-out material.**
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -230,7 +235,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D89.3 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D90 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -369,12 +374,21 @@ the per-variant report checksum rule. No held-out bank, bank ID, commitment or
 seed exists; D89.2 creates no held-out material and does not authorize
 confirmation execution.
 
-The exact next task is:
+D90 then froze the implementation boundary in
+[`src/bench/fresh-heldout-v1.ts`](../src/bench/fresh-heldout-v1.ts) and
+[`src/bench/run-fresh-heldout-v1.ts`](../src/bench/run-fresh-heldout-v1.ts):
+executor `component-lifecycle-fresh-heldout-executor-v1`, version `1`,
+manifest checksum `b16c8a2955c57718`, exact public preflight, one-shot spent
+session, complete/indeterminate aggregate builders and validators. D90 tests
+use synthetic/mock member results and injected callbacks only. No fresh bank,
+bank identity, commitment, attestation or fresh/historical seed material,
+held-out material or confirmation execution exists or is authorised, and S1 remains dormant/non-
+default. The exact next task is:
 
-Implement and freeze the fresh-held-out confirmation executor, public
-preflight, complete aggregate report builder,
-indeterminate-attempt report builder and validators against synthetic/mock
-inputs only, with no fresh bank, held-out material or execution.
+**Perform the independent final pre-custody freeze audit of the D89.2 contract
+and D90 executor implementation, bind the exact executor source/commit
+identity, and prepare the external custodian handoff package without
+generating, requesting or accessing any fresh held-out material.**
 
 ### 0.2E status and current definition
 
@@ -412,12 +426,14 @@ expansion.
 evidence boundary. D83 registered the D82-selected S1 proposal, D84 passed
 Stage 1 semantic/unit verification, D85/D86 froze the corrected V2
 evaluation/report harness, D87 recorded accepted development evidence with
-Stage 2 PASS, D88 recorded the governance blocker, and D89-D89.2 accepted and
-corrected the fresh-held-out confirmation contract v1. No held-out bank or
-custody commitment exists. The exactly one next task is **implement and freeze
-the fresh-held-out confirmation executor, public preflight, complete aggregate
-report builder, indeterminate-attempt report builder and validators against
-synthetic/mock inputs only, with no fresh bank, held-out material or execution**.
+Stage 2 PASS, D88 recorded the governance blocker, D89-D89.2 accepted and
+corrected the fresh-held-out confirmation contract v1, and D90 froze the
+synthetic/mock-only executor boundary. No held-out bank or custody commitment
+exists. The exactly one next task is **perform the independent final
+pre-custody freeze audit of the D89.2 contract and D90 executor
+implementation, bind the exact executor source/commit identity, and prepare
+the external custodian handoff package without generating, requesting or
+accessing any fresh held-out material**.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred
