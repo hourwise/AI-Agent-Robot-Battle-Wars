@@ -1,5 +1,62 @@
 # Decisions
 
+## D89.1: Clarify fresh-heldout confirmation contract v1 (2026-08-10)
+
+Independent review accepts the substantive D89 governance decision but found
+that implementation remained blocked by three ambiguities in the accepted
+field inventory: the
+qualification meaning of a Stage 2 component-dominance denominator below 10,
+the boundary between public preflight and post-begin INDETERMINATE, and the
+absence of one exact public aggregate result shape. D89.1 resolves those
+ambiguities without changing the candidate, thresholds, topology, fixture,
+seeds, Stage 3 authority, custody boundary or D88 BLOCKED conclusion.
+
+The corrected contract remains
+`component-lifecycle-fresh-heldout-v1`, version `1`, and its rechecked
+checksum is `f374481f64b99f01`. The pre-correction D89 checksum
+`4341c50bb8e6e75f` remains identifiable as historical D89 text and is not
+accepted for the corrected contract. The complete corrected canonical input is
+in `docs/PROTOCOL-0.2B-FRESH-HELDOUT-V1.md`; it uses recursive sorted-key
+canonical JSON, preserves array order, excludes its own checksum, and hashes
+with SHA-256 truncated to the first 16 lowercase hexadecimal characters.
+
+Stage 2 now states exactly that component dominance is `not-applicable` and
+non-passing below denominator 10; passes at denominator at least 10 with
+maximum category share at most `0.70`; and fails at denominator at least 10
+with maximum category share above `0.70`. A complete integrity-valid run has
+overall Stage 2 `pass` if and only if every hard-member, special and suite
+gate status is exactly `pass`; either `fail` or `not-applicable` makes overall
+Stage 2 `fail`. `not-applicable` is factual and is not indeterminate.
+
+Public preflight is now a distinct pre-release phase. It returns only
+`READY_FOR_PRIVATE_RELEASE` or `REJECTED_BEFORE_CONFIRMATION`, with the closed
+preflight rejection enum in the protocol; rejection is neither PASS, FAIL nor
+INDETERMINATE and does not spend the bank. Only after the first private seed
+access can confirmation return PASS, FAIL or INDETERMINATE. Post-begin
+INDETERMINATE uses the closed stable uppercase enum in the protocol and always
+spends the bank.
+
+The protocol replaces D89's conceptual field inventory with an exact,
+recursive, no-extra-key public JSON result schema. It freezes the identity and
+provenance objects, custody metadata, expected/actual counts, per-member
+aggregate objects, gate result objects and order, Stage 2 non-passing IDs,
+complete Stage 3/Glass/asymmetric diagnostics, result and reason arrays,
+bounded integrity error codes and final report checksum. It forbids seeds,
+order/index/pairing material, per-seed/per-match/replay/event data, HMAC
+secrets and private diagnostics anywhere in the object.
+
+The executor never receives or recomputes the HMAC secret. It may validate
+public commitment metadata and a custodian-authenticated sealed-bank envelope;
+HMAC recomputation remains the custodian's responsibility unless a future
+governance-approved verification oracle is added. No secret sharing is
+authorised.
+
+**D89.1 ACCEPTED.** No executor implementation, bank, commitment, held-out
+material or evaluation is created or accessed. The exact next task remains:
+**implement and freeze the fresh-held-out confirmation executor, public preflight,
+aggregate-only report builder and validator against synthetic/mock inputs only,
+with no fresh bank, held-out material or execution.**
+
 ## D89: Accept fresh held-out confirmation contract v1 (2026-08-10)
 
 D89 resolves the accepted D88 governance blocker through a documentation-only

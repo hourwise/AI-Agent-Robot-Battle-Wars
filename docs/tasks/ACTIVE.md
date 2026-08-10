@@ -1,42 +1,51 @@
 # Active Task
 
-## D89 0.2B fresh held-out confirmation contract v1 - complete
+## D89.1 0.2B fresh confirmation contract correction - complete
 
 Audit date: 2026-08-10<br>
-Starting commit: `bbfa9da0685a68b4bcc4807bf8bc687d2c9ac9b1`<br>
-Branch: `agent/0.2b-fresh-heldout-confirmation-contract`
+Starting commit: `3d1d6877acc097053536e7655c289bafb3795cc9`<br>
+Branch: `agent/0.2b-d89-confirmation-contract-correction`
 
 ## Scope and acceptance boundary
 
-Resolve the accepted D88 governance blocker by defining the complete
-documentation-only fresh-held-out confirmation contract v1 under ADR-005/D81.
-Do not generate, request, access, infer, reconstruct or execute fresh
-held-out material. Do not create a held-out bank, bank ID or custody
-commitment. Do not implement or execute a held-out runner.
+Perform the documentation/governance-only D89.1 correction. Preserve the
+accepted D89 candidate, evidence, fixture/runtime identities, topology,
+thresholds, Stage 3 authority, HMAC custody, spend boundary, no-retry rule,
+aggregate-only firewall and dormant/non-default status.
+
+Clarify Stage 2 `not-applicable` qualification semantics, separate public
+preflight from post-begin confirmation results, freeze closed reason-code
+enums, replace the D89 field inventory with an exact public aggregate result
+shape, define exact-key validation and clarify the HMAC verification boundary.
+
+Do not generate, request, access, infer, reconstruct or execute held-out
+material. Do not implement the executor. Do not modify source, tests,
+fixtures, seeds or D87 evidence.
 
 ## Work completed
 
-Accepted `docs/PROTOCOL-0.2B-FRESH-HELDOUT-V1.md` as
-`component-lifecycle-fresh-heldout-v1` version `1`, checksum
-`4341c50bb8e6e75f`. The contract freezes the exact S1/D87 binding, frozen
-fixture/member/build/policy identities, 80 genuinely fresh seeds, 480 total
-simulations, 240 hard simulations, exact V2 Stage 2 gates, Stage 3
-diagnostic-only authority, PASS/FAIL/INDETERMINATE semantics, HMAC custody,
-aggregate-only release, deterministic public report checksum and the
-confirmation-begin/spent boundary.
-
-No bank ID, HMAC secret, commitment, seed or attestation was created. All
-custodian-assigned values remain `UNASSIGNED_BY_INDEPENDENT_CUSTODIAN`.
+The required exact clean HEAD was verified, the requested branch was created,
+and this active task was updated before further task work. D89.1 corrected the
+Stage 2 `not-applicable` aggregation rule, separated public preflight from
+post-begin confirmation outcomes, froze the closed reason-code enums, replaced
+the D89 field inventory with an exact recursive public aggregate JSON schema,
+and clarified the HMAC verification boundary. The corrected protocol checksum
+is `f374481f64b99f01`. D89 remains accepted and D88 remains BLOCKED; no
+executor, bank, held-out material or evaluation was created or accessed.
 
 ## Verification
 
-Pending final `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier and
-`git diff --check` before commit.
+`npm.cmd run check` passed (`tsc --noEmit`). `npm.cmd run lint` passed.
+Targeted Prettier write/check passed for the five changed documentation files,
+and `git diff --check` passed. The protocol canonical input parsed and
+recomputed to `f374481f64b99f01`.
 
 ## Remaining work and deviations
 
-No held-out material or execution is authorised in D89. The exact next task is:
+The exact next task is:
 
-**Implement and freeze the fresh-held-out confirmation executor, preflight,
-aggregate-only report builder and validator against synthetic/mock inputs only,
-with no fresh bank, no held-out material and no execution.**
+**Implement and freeze the fresh-held-out confirmation executor, public
+preflight, aggregate-only report builder and validator against synthetic/mock
+inputs only, with no fresh bank, no held-out material and no execution.**
+
+No evaluation or held-out access occurred or is authorised in this task.
