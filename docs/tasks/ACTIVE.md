@@ -1,43 +1,39 @@
 # Active Task
 
-## D89.2 0.2B complete/indeterminate result schema correction - complete
+## D89.3 0.2B fresh-heldout current-state correction - complete
 
 Audit date: 2026-08-10<br>
-Starting commit: `fcbede7c31c39d3ed6e9c4b36ef1f88672be42ce`<br>
-Branch: `agent/0.2b-d89-indeterminate-result-schema`
+Starting commit: `5fd3a0ce90cf7b4e8110cbc0b34f80fd7cec8e31`<br>
+Branch: `agent/0.2b-d89-source-truth-finalize`
 
 ## Scope and acceptance boundary
 
-Perform the documentation/governance-only D89.2 correction. Preserve every
-accepted D89/D89.1 candidate, evidence, fixture/runtime identity, topology,
-threshold, Stage 3 authority, preflight, custody, spend-boundary, no-retry,
-aggregate-only firewall and dormant/non-default decision.
-
-Replace the single post-begin public result schema with exact
-`COMPLETE_CONFIRMATION_RESULT` and `INDETERMINATE_CONFIRMATION_RESULT`
-variants. Make incomplete-run progress truthful without releasing partial
-combat aggregates, freeze exact nullable progress rules, bind exact frozen
-identity constants, restrict integrity-code enums inside each variant and
-recompute the contract checksum.
+Perform the documentation-only D89.3 current-state consistency correction.
+Preserve the accepted D89.2 contract, all candidate/evidence/fixture/runtime
+identities, topology, thresholds, Stage 3 authority, preflight, custody,
+spend-boundary, no-retry, aggregate-only firewall and dormant/non-default
+decision. Correct only stale post-D88 current-state wording, preserve the
+historical D88 decision, and record that the accepted confirmation-contract
+governance blocker is resolved while no fresh bank or confirmation execution
+exists or is authorised.
 
 Do not generate, request, access, infer, reconstruct or execute held-out
 material. Do not implement the executor. Do not modify source, tests, fixtures,
-seeds, candidate or D87 evidence.
+seeds, candidate, protocol or D87 evidence.
 
 ## Work completed
 
-The required exact clean HEAD was verified, the requested branch was created,
-and this active task was updated before further task work. D89.1 remains
-accepted as the prior correction. D89.2 separated complete and indeterminate
-public result variants, preserved the evidence firewall, froze exact nullable
-progress/count-consistency rules and identity/integrity constants, and
-recomputed the contract checksum to `c794b5072682ee4d`. No executor, bank,
-held-out material or evaluation was created or accessed.
+The required exact clean HEAD was verified and the requested branch was
+created. D89.3 corrected the two stale post-D88 current-state statements in
+`docs/SOURCE_OF_TRUTH.md`, preserved historical D88 wording, recorded the
+accepted D89/D89.1/D89.2 contract state and kept the D89.2 checksum
+`c794b5072682ee4d` unchanged. No executor, bank, held-out material or
+evaluation was created or accessed.
 
 ## Verification
 
 `npm.cmd run check`, `npm.cmd run lint`, targeted Prettier and `git diff --check`
-passed. The canonical protocol JSON parsed and recomputed to
+passed. The D89.2 canonical protocol remains unchanged and its accepted checksum is
 `c794b5072682ee4d` with full SHA-256
 `c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
 

@@ -178,13 +178,19 @@ accepted v2 protocol. D83 registered it, D84 records that it passes Stage 1
 semantic/unit verification, and D85/D86 froze the corrected pre-execution V2
 evaluation/report harness. D87 then executed the single frozen development
 evaluation: S1 is `component-impact-armour-band-replacement-v1` /
-`a5bc28b5d95e34c0`, Stage 2 is PASS, and the complete report has checksum
-`93ec18446d27a13f`. S1 remains dormant and is not promoted or made the
-default. Stage 3 diagnostics remain frozen later whole-combat/balance
-objectives and blockers. D88 blocks fresh-held-out handoff because the fresh
-confirmation contract is incomplete; no fresh held-out bank exists and no
-held-out execution is authorised. The spent partition, AB2 result, grid-beta
-outcomes and 0.2D factual reports cannot supply that evidence.
+`a5bc28b5d95e34c0`, Stage 1 is PASS, Stage 2 is PASS, and the complete report
+has checksum `93ec18446d27a13f`. S1 remains dormant and is not promoted or
+made the default. Stage 3 diagnostics remain frozen later whole-combat/balance
+objectives and blockers. D88 historically identified the missing fresh-held-
+out confirmation-contract blocker. D89 created
+`component-lifecycle-fresh-heldout-v1`; D89.1 and D89.2 corrected it. The
+current accepted contract is version `1`, checksum `c794b5072682ee4d`, with
+full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
+The confirmation-contract governance blocker is resolved. No fresh held-out
+bank, commitment or seed exists yet, and confirmation execution remains
+unauthorised. The spent partition, AB2 result, grid-beta outcomes and 0.2D
+factual reports cannot supply that evidence.
 
 ADR-005 and D81/v2 now govern the future replacement cycle. Together they
 accept the four-stage evidence model (semantic/unit, development qualification,
@@ -198,8 +204,16 @@ its Stage 1 semantics before development evaluation; those historical records
 did not calculate or claim a Stage 2 result. D85/D86 then froze the V2
 preflight/report boundary, and D87 supplied the accepted Stage 2 PASS and
 complete development report without changing fixture or simulator behavior.
-D88 remains BLOCKED only because the fresh-held-out confirmation contract is
-incomplete.
+D88 historically identified the missing fresh-held-out confirmation-contract
+blocker; D89 created the contract, and D89.1/D89.2 corrected it. The
+confirmation-contract governance blocker is now resolved. No fresh held-out
+bank, commitment or seed exists yet, and confirmation execution remains
+unauthorised. The exact next task is:
+
+**Implement and freeze the fresh-held-out confirmation executor, public
+preflight, complete aggregate report builder, indeterminate-attempt report
+builder and validators against synthetic/mock inputs only, with no fresh bank,
+held-out material and no execution.**
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -216,7 +230,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D89 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D89.3 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -355,8 +369,10 @@ the per-variant report checksum rule. No held-out bank, bank ID, commitment or
 seed exists; D89.2 creates no held-out material and does not authorize
 confirmation execution.
 
-The exact next task is to implement and freeze the fresh-held-out confirmation
-executor, public preflight, complete aggregate report builder,
+The exact next task is:
+
+Implement and freeze the fresh-held-out confirmation executor, public
+preflight, complete aggregate report builder,
 indeterminate-attempt report builder and validators against synthetic/mock
 inputs only, with no fresh bank, held-out material or execution.
 

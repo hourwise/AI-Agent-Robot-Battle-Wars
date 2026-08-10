@@ -1,5 +1,26 @@
 # Decisions
 
+## D89.3: Finalize fresh-heldout current-state wording (2026-08-10)
+
+Independent review accepts D89.2 and its corrected contract checksum
+`c794b5072682ee4d` with full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`, but
+found stale post-D88 current-state wording in `docs/SOURCE_OF_TRUTH.md` that
+still described the confirmation-contract governance blocker as active. D89.3
+corrects only that current-state routing: D88 historically identified the
+missing contract, D89 created it, D89.1 and D89.2 corrected it, and the
+governance blocker is now resolved. The accepted contract remains
+`component-lifecycle-fresh-heldout-v1`, version `1`; no fresh held-out bank,
+commitment or seed exists, confirmation execution is not authorised, S1
+remains dormant/non-default, and D87 Stage 3 blockers remain frozen. Historical
+D88 decision text is preserved. No 0.2B completion is claimed.
+
+**D89.3 ACCEPTED.** The exact next task is:
+**Implement and freeze the fresh-held-out confirmation executor, public
+preflight, complete aggregate report builder, indeterminate-attempt report
+builder and validators against synthetic/mock inputs only, with no fresh bank,
+held-out material and no execution.**
+
 ## D89.2: Separate complete and indeterminate fresh-heldout results (2026-08-10)
 
 Independent review confirms that D89.1 resolved the Stage 2 `not-applicable`
