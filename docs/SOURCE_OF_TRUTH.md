@@ -1,8 +1,8 @@
 # AI Robot Battle Arena - Source of Truth
 
-> Audited 2026-08-10 for D90.1 from exact starting commit
-> `9d6b2def004e242caaee9de71a7e36a75c6beebf` on
-> `agent/0.2b-d90-executor-correction`. This file is a concise routing
+> Audited 2026-08-10 for D91 from exact starting commit
+> `a16f6a1b5219f33a606277a040cc440a7554a493` on
+> `agent/0.2b-final-pre-custody-freeze`. This file is a concise routing
 > summary. The linked source, tests, ADRs and decision log remain the detailed
 > authority.
 
@@ -198,7 +198,12 @@ four pre-custody gaps: a combined public/private API, false mid-member
 progress, insufficient independent semantic validation and insufficient
 focused-test coverage. D90.1 corrects those gaps; the executor manifest
 checksum remains `b16c8a2955c57718`, and independent final pre-custody
-acceptance is still pending.
+acceptance is still pending in that historical D90.1 snapshot. D91 then
+independently accepted the public pre-custody freeze and prepared the public
+freeze, custodian handoff and non-executable preflight template. No fresh bank,
+bank ID, commitment, attestation or seed exists; external custodian action is
+the only next step and no private release or confirmation execution is
+authorised.
 
 ADR-005 and D81/v2 now govern the future replacement cycle. Together they
 accept the four-stage evidence model (semantic/unit, development qualification,
@@ -220,14 +225,15 @@ unauthorised. D90 recorded the synthetic/mock-only executor implementation.
 D90.1 removes the combined public/private API, makes callback progress
 truthful, strengthens independent aggregate/Stage 2/Stage 3 semantic
 validation and expands focused tests; the executor manifest checksum remains
-`b16c8a2955c57718`. The pre-custody freeze is not accepted until independent
-review of these corrections. The exact next task is:
+`b16c8a2955c57718`. D91 independently accepted the public pre-custody freeze
+and prepared the public handoff package without creating a bank or private
+material. The exact next action is:
 
-**Perform the independent final pre-custody freeze audit of the D89.2 contract
-and corrected D90/D90.1 executor implementation, bind the exact executor
-source/commit
-identity, and prepare the external custodian handoff package without
-generating, requesting or accessing any fresh held-out material.**
+**Hand the independently accepted D91 public freeze/handoff package to an
+independent custodian. The custodian privately creates and commits the fresh
+80-seed bank under D89.2, retaining all seeds, ordering, entropy and HMAC
+secret, and returns only the permitted public custody envelope and attestation.
+No private seed material is released and no confirmation execution begins.**
 
 D79 records the held-out-blind feasibility audit required by D78 in
 [`docs/0.2B-CANDIDATE-FEASIBILITY.md`](0.2B-CANDIDATE-FEASIBILITY.md). The
@@ -395,13 +401,15 @@ expands focused tests; the manifest checksum remains unchanged. D90 tests and
 D90.1 corrections use synthetic/mock member results and injected callbacks
 only. No fresh bank, bank identity, commitment, attestation or fresh/historical
 seed material, held-out material or confirmation execution exists or is
-authorised, and S1 remains dormant/non-default. The pre-custody freeze is not
-accepted until independent review of D90.1. The exact next task is:
+authorised, and S1 remains dormant/non-default. D91 later independently
+accepted the public pre-custody freeze and prepared the public handoff package;
+the exact next action is:
 
-**Perform the independent final pre-custody freeze audit of the D89.2 contract
-and corrected D90/D90.1 executor implementation, bind the exact executor
-source/commit identity, and prepare the external custodian handoff package without
-generating, requesting or accessing any fresh held-out material.**
+**Hand the independently accepted D91 public freeze/handoff package to an
+independent custodian. The custodian privately creates and commits the fresh
+80-seed bank under D89.2, retaining all seeds, ordering, entropy and HMAC
+secret, and returns only the permitted public custody envelope and attestation.
+No private seed material is released and no confirmation execution begins.**
 
 ### 0.2E status and current definition
 
@@ -442,13 +450,15 @@ evaluation/report harness, D87 recorded accepted development evidence with
 Stage 2 PASS, D88 recorded the governance blocker, D89-D89.2 accepted and
 corrected the fresh-held-out confirmation contract v1, D90 recorded the
 synthetic/mock-only executor implementation, and D90.1 corrected the review
-gaps without changing the contract or manifest checksum. No held-out bank or
-custody commitment exists, and the pre-custody executor freeze remains
-pending independent review. The exactly one next task is **perform the
-independent final pre-custody freeze audit of the D89.2 contract and corrected
-D90/D90.1 executor implementation, bind the exact executor source/commit
-identity, and prepare the external custodian handoff package without
-generating, requesting or accessing any fresh held-out material**.
+gaps without changing the contract or manifest checksum. D91 independently
+accepted the public pre-custody freeze and prepared the public handoff package.
+No held-out bank, bank ID, commitment, attestation or seed exists, and no
+private release or confirmation execution is authorised. The exactly one next
+action is **hand the independently accepted D91 public freeze/handoff package
+to an independent custodian. The custodian privately creates and commits the
+fresh 80-seed bank under D89.2, retaining all seeds, ordering, entropy and HMAC
+secret, and returns only the permitted public custody envelope and attestation.
+No private seed material is released and no confirmation execution begins**.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred

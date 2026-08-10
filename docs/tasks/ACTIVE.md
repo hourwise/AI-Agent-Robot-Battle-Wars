@@ -1,62 +1,64 @@
 # Active Task
 
-## D90.1 0.2B fresh-heldout executor correction - complete
+## D91 0.2B final pre-custody freeze and custodian handoff - complete
 
 Audit date: 2026-08-10<br>
-Starting commit: `9d6b2def004e242caaee9de71a7e36a75c6beebf`<br>
-Branch: `agent/0.2b-d90-executor-correction`
+Starting commit: `a16f6a1b5219f33a606277a040cc440a7554a493`<br>
+Branch: `agent/0.2b-final-pre-custody-freeze`
 
 ## Scope and acceptance boundary
 
-Correct and harden the D90 fresh-held-out executor freeze using synthetic/mock
-inputs only. Remove the combined public/private API, make callback failure
-progress truthful, strengthen independent Stage 2/Stage 3 and aggregate
-semantic validation, and expand focused acceptance coverage. Preserve the
-D89.2 contract and all candidate, development-evidence, fixture/runtime,
-topology, threshold, Stage 2, Stage 3, preflight, custody, spent-boundary,
-no-retry, aggregate-only, privacy/firewall and dormant/non-default bindings.
+Independently revalidate and bind the accepted D90.1 public fresh-held-out
+executor freeze, create the public S1 pre-custody freeze manifest, external
+custodian handoff package and non-executable public preflight template, and
+record the exact post-custody governance sequence. This is documentation and
+public-integrity work only. D90.1 source, tests, candidate, protocol,
+fixtures, seeds, evidence, thresholds and executor behavior are frozen and
+must not change.
 
-Do not create a fresh bank, bank ID, commitment, attestation or seed. Do not
-access historical held-out material. Do not run an evaluator, benchmark,
-simulation or confirmation execution. Do not add a CLI/package command or
-modify the simulator, candidate, fixture, seed, protocol, thresholds or D87
-evidence. The executor manifest checksum remains `b16c8a2955c57718` unless
-its frozen manifest fields change.
+Do not generate a fresh bank or seeds. Do not request or receive seed material,
+create a real bank ID, commitment or attestation, invoke the held-out session,
+run any simulator, benchmark or evaluator, or access historical held-out
+material. Do not alter source, tests, candidate, protocol, fixtures, seeds,
+D87 evidence, report schemas, thresholds or executor implementation.
 
-## Work completed
+## Work completed / audit state
 
-The required exact clean HEAD was verified and the requested branch was
-created. D90 and D89.2 authorities were read before correction. Independent
-review accepted the D90 architecture and manifest checksum
-`b16c8a2955c57718`, but blocked pre-custody freeze on the combined API,
-mid-member progress handling and insufficient semantic/focused-test coverage.
-D90.1 removed the combined public/private API, made callback failure progress
-truthful, classified invalid private input as a custody-envelope failure,
-strengthened independent aggregate/Stage 2/Stage 3 validation and expanded
-mock-only coverage for all required boundaries and mutations. The executor
-manifest checksum is unchanged. No bank, commitment, attestation or
-fresh/historical seed material, held-out material or evaluation was created or
-accessed.
+The exact clean starting commit and requested branch were verified. Independent
+review accepts D90.1. The accepted candidate, D89.2 contract, executor
+manifest, D87 evidence and fixture/runtime bindings are the frozen authorities
+for this audit. No bank, commitment, attestation, seed material, historical
+held-out material, evaluator, benchmark, simulator or held-out execution has
+been created or accessed.
+
+D91 independently recomputed the D89.2 canonical-input SHA-256/checksum and
+the executor manifest body SHA-256/checksum; bound the D90.1 source commit and
+five frozen source/test/protocol SHA-256 and Git blob identities; statically
+revalidated the public API boundary, seed/custody firewall, held-out partition,
+one-shot SPENT guard, callback-failure progress semantics, aggregate validators,
+Stage 2 authority and Stage 3 diagnostic-only authority; and created the
+public freeze, custodian handoff and non-executable preflight-template files.
+The package commit is intentionally not self-referenced in the source freeze
+manifest.
 
 ## Verification
 
-The D89.2 canonical protocol remains unchanged and its accepted checksum is
-`c794b5072682ee4d` with full SHA-256
-`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
-The inherited D90 type-check, lint, focused mock-only tests, targeted
-Prettier and `git diff --check` passed before this correction. D90.1 passed
-`npm.cmd run check`, `npm.cmd run lint`, the expanded focused mock-only suite
-(12 tests), targeted Prettier, `git diff --check` and the targeted
-non-evaluation V2 identity regression test. No evaluator, benchmark,
-simulation, confirmation execution or held-out access occurred.
+The D89.2 canonical-input revalidation, executor manifest revalidation, source
+hash/blob binding, static audit, JSON template parse, `npm.cmd run check`,
+`npm.cmd run lint`, targeted documentation Prettier and `git diff --check`
+passed. No evaluator, benchmark, simulator, combat or confirmation execution
+was run.
 
 ## Remaining work and deviations
 
-The exact next task after successful D90.1 completion is:
+The exact next action after D91 PASS is external/operator-controlled:
 
-**Perform the independent final pre-custody freeze audit of the D89.2 contract
-and corrected D90/D90.1 executor implementation, bind the exact executor
-source/commit identity, and prepare the external custodian handoff package
-without generating, requesting or accessing any fresh held-out material.**
+**Hand the independently accepted D91 public freeze/handoff package to an
+independent custodian. The custodian privately creates and commits the fresh
+80-seed bank under D89.2, retaining all seeds, ordering, entropy and HMAC
+secret, and returns only the permitted public custody envelope and attestation.
+No private seed material is released and no confirmation execution begins.**
 
-No evaluation or held-out access is authorised in this task.
+D91 does not authorise custodian action, private release or confirmation
+execution. If the audit is blocked, record the exact defect and do not create
+a bank.

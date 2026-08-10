@@ -1,5 +1,50 @@
 # Decisions
 
+## D91: Final pre-custody freeze and custodian handoff package (2026-08-10)
+
+Independent review accepts D90.1. D91 independently revalidates and publicly
+binds the accepted S1 candidate, D89.2 confirmation contract, D90.1 executor
+and D87 evidence without changing result-affecting source or accessing any
+fresh or historical held-out material.
+
+The accepted candidate is
+`component-impact-armour-band-replacement-v1`, checksum `a5bc28b5d95e34c0`;
+it passed Stage 1 and D87 Stage 2 and remains dormant/non-default. The accepted
+contract is `component-lifecycle-fresh-heldout-v1`, version `1`, checksum
+`c794b5072682ee4d`, full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`. The
+executor is `component-lifecycle-fresh-heldout-executor-v1`, version `1`,
+manifest checksum `b16c8a2955c57718`, independently recomputed manifest-body
+SHA-256 `b16c8a2955c577181f3e98281c0bbb9f57277b3d8f2f3f34a29ea0653ba9ceac`,
+and accepted source commit
+`a16f6a1b5219f33a606277a040cc440a7554a493`.
+
+The public freeze record
+[`docs/0.2B-S1-FRESH-HELDOUT-PRE-CUSTODY-FREEZE.md`](0.2B-S1-FRESH-HELDOUT-PRE-CUSTODY-FREEZE.md)
+binds the exact SHA-256 and Git blob identities for the D90.1 executor source,
+public export surface, focused tests and D89.2 protocol. The public custodian
+handoff package is
+[`docs/0.2B-S1-FRESH-HELDOUT-CUSTODIAN-HANDOFF.md`](0.2B-S1-FRESH-HELDOUT-CUSTODIAN-HANDOFF.md),
+and the public preflight template is
+[`docs/0.2B-S1-FRESH-HELDOUT-PREFLIGHT-TEMPLATE.json`](0.2B-S1-FRESH-HELDOUT-PREFLIGHT-TEMPLATE.json).
+The template is explicitly non-executable and contains only repo-known values
+plus unmistakable custodian placeholders.
+
+D91 creates no bank, bank ID, commitment, attestation or seed. It does not
+authorise private release or confirmation execution. A mismatch before private
+release requires public preflight rejection and no private material release;
+the bank is not SPENT unless private material is actually released under
+D89.2. After independent acceptance of this freeze, no result-affecting source,
+candidate, fixture, protocol, threshold, report-schema or executor change may
+occur before fresh confirmation.
+
+**D91 PASS.** The exact next action is external/operator-controlled:
+**Hand the independently accepted D91 public freeze/handoff package to an
+independent custodian. The custodian privately creates and commits the fresh
+80-seed bank under D89.2, retaining all seeds, ordering, entropy and HMAC
+secret, and returns only the permitted public custody envelope and attestation.
+No private seed material is released and no confirmation execution begins.**
+
 ## D90.1: Correct and harden the fresh-heldout executor (2026-08-10)
 
 Independent review accepted the D90 implementation boundary and unchanged

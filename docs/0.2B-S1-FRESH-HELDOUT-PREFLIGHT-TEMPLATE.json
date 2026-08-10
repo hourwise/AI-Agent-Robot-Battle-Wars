@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1",
+  "resultSchemaVersion": "1",
+  "publicPreflightVersion": "1",
+  "confirmationContract": {
+    "id": "component-lifecycle-fresh-heldout-v1",
+    "version": "1",
+    "checksum": "c794b5072682ee4d"
+  },
+  "candidate": {
+    "id": "component-impact-armour-band-replacement-v1",
+    "checksum": "a5bc28b5d95e34c0"
+  },
+  "developmentProtocol": {
+    "id": "component-lifecycle-development-v2",
+    "version": "2",
+    "checksum": "f92aece1c65d9134"
+  },
+  "d87": {
+    "commit": "77090e130f549022d52268b55bcc1218c0c75b01",
+    "reportChecksum": "93ec18446d27a13f",
+    "jsonSha256": "0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef"
+  },
+  "fixtureDefinition": {
+    "id": "component-lifecycle-v1",
+    "checksum": "ffc11deb47e6049f"
+  },
+  "runtime": {
+    "simulatorVersion": "0.2.0",
+    "rulesetVersion": "0.2.0",
+    "catalogueVersion": "1"
+  },
+  "executor": {
+    "id": "component-lifecycle-fresh-heldout-executor-v1",
+    "version": "1",
+    "checksum": "b16c8a2955c57718"
+  },
+  "custody": {
+    "bankId": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN",
+    "privateBankSchemaVersion": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN",
+    "generationProtocolVersion": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN",
+    "seedCount": 80,
+    "commitmentAlgorithm": "HMAC-SHA-256",
+    "orderedPayloadCommitment": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN",
+    "custodianAttestationReference": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN",
+    "custodianAttestationStatus": "UNASSIGNED_BY_INDEPENDENT_CUSTODIAN"
+  },
+  "topology": {
+    "expectedTotalSimulations": 480,
+    "expectedHardSimulations": 240,
+    "memberSimulationCoverage": [
+      {
+        "memberId": "bulwark-guarded-mirror",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "bulwark-unguarded-mirror",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "representative-light-mirror",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "glass-cannon-mirror",
+        "expectedSimulations": 80,
+        "expectedRoleAssignments": 1
+      },
+      {
+        "memberId": "bulwark-vs-glass-cannon",
+        "expectedSimulations": 160,
+        "expectedRoleAssignments": 2
+      }
+    ],
+    "expectedAsymmetricForward": 80,
+    "expectedAsymmetricSwapped": 80
+  }
+}
