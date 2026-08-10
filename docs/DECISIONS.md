@@ -1,5 +1,46 @@
 # Decisions
 
+## D90.1: Correct and harden the fresh-heldout executor (2026-08-10)
+
+Independent review accepted the D90 implementation boundary and unchanged
+executor manifest checksum `b16c8a2955c57718`, but did not accept the
+pre-custody freeze. It identified four implementation gaps: the combined
+public/private `runFreshHeldoutConfirmation` API, false recoverable progress
+after an execution callback had begun, insufficient independent semantic
+validation of aggregate/Stage 2/Stage 3 report facts, and insufficient focused
+test coverage.
+
+D90.1 removes the combined API and requires public preflight to complete
+before the one-shot private session releases its partition. Callback
+exceptions now produce `INCOMPLETE_EXECUTION` with all actual progress fields
+null and `progressCountsRecoverable: false`; invalid private custody input is
+reported as SPENT/INDETERMINATE with the custody-envelope verification code.
+Failures before a callback or after all callbacks retain only the numeric
+progress that is actually recoverable. The validators independently derive
+the exact Stage 2 gate arrays, aggregate reconciliation, Stage 3 hard-member
+comparisons and component-dominance semantics, while Stage 3 remains
+diagnostic and cannot affect Stage 2 qualification. Focused synthetic/mock
+tests cover all public rejection codes, partition validation, one-shot
+boundaries, callback/build failure phases, semantic mutation resistance,
+diagnostic integrity and the static source boundary.
+
+The D89.2 contract remains
+`component-lifecycle-fresh-heldout-v1`, version `1`, checksum
+`c794b5072682ee4d`, with full canonical-input SHA-256
+`c794b5072682ee4d5db9ae19ad79c1cb5da4210f7fd7e43002b543efcdce08bd`.
+Candidate, D87, V2 protocol, suite/runtime, topology, thresholds, fixtures,
+seeds, Stage 3 authority, custody and S1 dormant/non-default bindings are
+unchanged. No fresh bank, held-out material or confirmation execution was
+created or accessed, and no evaluator, benchmark or simulation was run.
+
+**D90.1 IMPLEMENTED; independent final pre-custody acceptance remains
+pending.** The exact next task is:
+**Perform the independent final pre-custody freeze audit of the D89.2
+contract and corrected D90/D90.1 executor implementation, bind the exact
+executor source/commit identity, and prepare the external custodian handoff
+package without generating, requesting or accessing any fresh held-out
+material.**
+
 ## D90: Freeze the synthetic/mock-only fresh-heldout confirmation executor (2026-08-10)
 
 D90 implements the accepted D89-D89.3 fresh-heldout confirmation boundary
@@ -10,7 +51,7 @@ against synthetic/mock inputs only. The exact contract remains
 Candidate, D87, V2 protocol, suite/runtime, member, topology, Stage 2,
 Stage 3, custody, spent-boundary and aggregate-only bindings are unchanged.
 
-The frozen executor identity is
+The executor identity recorded by D90 is
 `component-lifecycle-fresh-heldout-executor-v1`, version `1`, with manifest
 checksum `b16c8a2955c57718`. It exposes the exact public preflight, rejects
 closed identity/custody/topology failures before private release, requires a
@@ -26,10 +67,11 @@ created or accessed. The focused tests use synthetic partition values only.
 The executor has no default historical development-seed loader, no package
 command was added, and S1 remains dormant/non-default.
 
-**D90 ACCEPTED.** The exact next task is:
+**D90 IMPLEMENTATION RECORDED; pre-custody freeze acceptance deferred by
+D90.1 review.** The exact next task is:
 **Perform the independent final pre-custody freeze audit of the D89.2
-contract and D90 executor implementation, bind the exact executor source/commit
-identity, and prepare the external custodian handoff package without
+contract and corrected D90/D90.1 executor implementation, bind the exact
+executor source/commit identity, and prepare the external custodian handoff package without
 generating, requesting or accessing any fresh held-out material.**
 
 ## D89.3: Finalize fresh-heldout current-state wording (2026-08-10)

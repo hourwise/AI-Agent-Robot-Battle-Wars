@@ -103,14 +103,6 @@ const RUNTIME_IDENTITY = {
   catalogueVersion: "1",
 } as const;
 
-const MEMBER_IDS = V2_SUITE_BINDING.members.map((member) => member.memberId) as [
-  string,
-  string,
-  string,
-  string,
-  string,
-];
-
 const MEMBER_BINDINGS = V2_SUITE_BINDING.members as readonly V2MemberBinding[];
 
 type JsonRecord = Record<string, unknown>;
@@ -1960,7 +1952,7 @@ function validateCount(
   if (!isInteger(value, minimum, maximum)) throw new Error(`${label} is invalid`);
 }
 
-function validateAggregateFacts(value: unknown): void {
+function validateAggregateFacts(value: unknown, expectedSimulations: number): void {
   const facts = assertRecord(value, "aggregate facts");
   assertExactKeys(facts, AGGREGATE_FACT_KEYS, "aggregate facts");
   const outcomes = assertRecord(facts.outcomes, "outcomes");
@@ -1968,6 +1960,14 @@ function validateAggregateFacts(value: unknown): void {
   validateCount(outcomes.fighterAWins, "fighter A wins");
   validateCount(outcomes.fighterBWins, "fighter B wins");
   validateCount(outcomes.draws, "draws");
+  if (
+    (outcomes.fighterAWins as number) +
+      (outcomes.fighterBWins as number) +
+      (outcomes.draws as number) !==
+    expectedSimulations
+  ) {
+    throw new Error("outcomes do not reconcile with simulation count");
+  }
   const finish = assertRecord(facts.finishMethods, "finish methods");
   assertExactKeys(
     finish,
@@ -1986,6 +1986,24 @@ function validateAggregateFacts(value: unknown): void {
   }
   for (const key of ["destructionRate", "immobilisationRate", "judgesRate"]) {
     validateNumber(finish[key], `finish method ${key}`, 0, 1);
+  }
+  if (
+    (finish.destructionCount as number) +
+      (finish.immobilisationCount as number) +
+      (finish.judgesCount as number) +
+      (outcomes.draws as number) !==
+    expectedSimulations
+  ) {
+    throw new Error("finish methods do not reconcile with simulation count");
+  }
+  if (
+    finish.destructionRate !==
+      (finish.destructionCount as number) / expectedSimulations ||
+    finish.immobilisationRate !==
+      (finish.immobilisationCount as number) / expectedSimulations ||
+    finish.judgesRate !== (finish.judgesCount as number) / expectedSimulations
+  ) {
+    throw new Error("finish method rates are inconsistent");
   }
   const lifecycle = assertRecord(facts.lifecycle, "lifecycle facts");
   assertExactKeys(
@@ -2057,6 +2075,29 @@ function validateAggregateFacts(value: unknown): void {
   );
   for (const [key, value] of Object.entries(component))
     validateCount(value, `component ${key}`);
+  if (
+    (component.mobility as number) +
+      (component.weapon as number) +
+      (component.utility as number) !==
+    (lifecycle.totalDisabledTransitions as number)
+  ) {
+    throw new Error("component facts do not reconcile with disabled transitions");
+  }
+  if (lifecycle.damagedToDisabledTransitions !== lifecycle.totalDisabledTransitions) {
+    throw new Error("damaged-to-disabled facts are inconsistent");
+  }
+  if (lifecycle.matchesWithAnyDisable !== terminal.count) {
+    throw new Error("terminal-disable match counts are inconsistent");
+  }
+  if (terminal.rate !== (terminal.count as number) / expectedSimulations) {
+    throw new Error("terminal-disable rate is inconsistent");
+  }
+  if (
+    firstRound.terminalDisableRate !==
+    (firstRound.terminalDisableCount as number) / expectedSimulations
+  ) {
+    throw new Error("first-round terminal-disable rate is inconsistent");
+  }
 }
 
 function validateStage3MetricFacts(value: unknown): void {
@@ -2078,6 +2119,16 @@ function validateStage3MetricFacts(value: unknown): void {
       0,
       key === "averageRounds" ? undefined : 1,
     );
+  if (
+    facts.maximumIndividualFinishMethodRate !==
+    Math.max(
+      facts.destructionRate as number,
+      facts.immobilisationRate as number,
+      facts.judgesRate as number,
+    )
+  ) {
+    throw new Error("Stage 3 maximum finish-method rate is inconsistent");
+  }
 }
 
 function validateGate(
@@ -2105,6 +2156,120 @@ function validateGate(
     throw new Error("gate status is invalid");
 }
 
+function expectedHardMemberGates(
+  memberId: string,
+  facts: FreshHeldoutAggregateFacts,
+): FreshHeldoutGateResult[] {
+  return [
+    gateResult(
+      "qualifying-hits-positive",
+      "hard-member",
+      memberId,
+      facts.qualification.totalQualifyingHits,
+      ">0 totalQualifyingHits",
+      facts.qualification.totalQualifyingHits > 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "healthy-to-damaged-positive",
+      "hard-member",
+      memberId,
+      facts.lifecycle.totalDamagedTransitions,
+      ">0 totalDamagedTransitions",
+      facts.lifecycle.totalDamagedTransitions > 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "first-round-immobilisation",
+      "hard-member",
+      memberId,
+      facts.firstRoundRates.immobilisationRate,
+      "<0.132 firstRoundImmobilisationRate",
+      facts.firstRoundRates.immobilisationRate < 0.132 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "terminal-disable-incidence",
+      "hard-member",
+      memberId,
+      facts.terminalDisableIncidence.rate,
+      "<0.85 matchesWithAnyDisable",
+      facts.terminalDisableIncidence.rate < 0.85 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "valid-lifecycle-transitions",
+      "hard-member",
+      memberId,
+      facts.lifecycle.invalidLifecycleTransitions,
+      "0 invalid lifecycle transitions including healthy-to-disabled",
+      facts.lifecycle.invalidLifecycleTransitions === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "qualification-factual-completeness",
+      "hard-member",
+      memberId,
+      facts.qualification.missingSelectedQualificationFacts,
+      "0 missing selected-qualification facts",
+      facts.qualification.missingSelectedQualificationFacts === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "guard-event-semantics",
+      "hard-member",
+      memberId,
+      facts.lifecycle.invalidGuardTransitionErrors,
+      "0 invalid guard transition errors",
+      facts.lifecycle.invalidGuardTransitionErrors === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "non-qualifying-selection",
+      "hard-member",
+      memberId,
+      facts.qualification.selectionsLinkedToNonQualifyingHits,
+      "0 selections linked to non-qualifying hits",
+      facts.qualification.selectionsLinkedToNonQualifyingHits === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "damaged-mobility-does-not-end",
+      "hard-member",
+      memberId,
+      facts.lifecycle.immobilisationsWithoutDisabledMobility,
+      "0 immobilisations without disabled mobility",
+      facts.lifecycle.immobilisationsWithoutDisabledMobility === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "disabled-mobility-ends",
+      "hard-member",
+      memberId,
+      facts.lifecycle.mobilityDisablesNotEndingRound,
+      "every mobility disable occurs in the ending round",
+      facts.lifecycle.mobilityDisablesNotEndingRound === 0 ? "pass" : "fail",
+      80,
+    ),
+  ];
+}
+
+function factsFromMember(member: JsonRecord): FreshHeldoutAggregateFacts {
+  return {
+    outcomes: member.outcomes as FreshHeldoutAggregateFacts["outcomes"],
+    finishMethods: member.finishMethods as FreshHeldoutAggregateFacts["finishMethods"],
+    lifecycle: member.lifecycle as FreshHeldoutAggregateFacts["lifecycle"],
+    qualification: member.qualification as FreshHeldoutAggregateFacts["qualification"],
+    resistedTransitions: member.resistedTransitions as number,
+    firstRoundRates:
+      member.firstRoundRates as FreshHeldoutAggregateFacts["firstRoundRates"],
+    terminalDisableIncidence:
+      member.terminalDisableIncidence as FreshHeldoutAggregateFacts["terminalDisableIncidence"],
+    componentDisableCounts:
+      member.componentDisableCounts as FreshHeldoutAggregateFacts["componentDisableCounts"],
+  };
+}
+
 function validateMemberAggregate(value: unknown, index: number): void {
   const member = assertRecord(value, "member aggregate");
   assertExactKeys(member, MEMBER_AGGREGATE_KEYS, "member aggregate");
@@ -2129,21 +2294,16 @@ function validateMemberAggregate(value: unknown, index: number): void {
   ) {
     throw new Error("member role coverage is invalid");
   }
-  validateAggregateFacts({
-    outcomes: member.outcomes,
-    finishMethods: member.finishMethods,
-    lifecycle: member.lifecycle,
-    qualification: member.qualification,
-    resistedTransitions: member.resistedTransitions,
-    firstRoundRates: member.firstRoundRates,
-    terminalDisableIncidence: member.terminalDisableIncidence,
-    componentDisableCounts: member.componentDisableCounts,
-  });
+  const facts = factsFromMember(member);
+  validateAggregateFacts(facts, expected.simulations);
   if (!Array.isArray(member.stage2Gates)) throw new Error("member gate array is invalid");
-  const expectedGateCount = expected.classification === "hard-acceptance" ? 10 : 0;
-  if (member.stage2Gates.length !== expectedGateCount)
-    throw new Error("member gate count is invalid");
-  for (const gate of member.stage2Gates) validateGate(gate, "hard-member");
+  const expectedGates =
+    expected.classification === "hard-acceptance"
+      ? expectedHardMemberGates(expected.memberId, facts)
+      : [];
+  if (!equalCanonical(member.stage2Gates, expectedGates)) {
+    throw new Error("member gate semantics are invalid");
+  }
 }
 
 function validateExecutionAggregate(value: unknown): void {
@@ -2194,7 +2354,93 @@ function validateExecutionAggregate(value: unknown): void {
   }
 }
 
-function validateStage2(value: unknown): void {
+function expectedSpecialGates(
+  members: readonly FreshHeldoutMemberAggregate[],
+): FreshHeldoutGateResult[] {
+  const guarded = members[0]!;
+  const unguarded = members[1]!;
+  const representative = members[2]!;
+  return [
+    gateResult(
+      "guarded-resistance-observable",
+      "special",
+      guarded.memberId,
+      guarded.resistedTransitions,
+      ">0 resisted transitions",
+      guarded.resistedTransitions > 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "unguarded-resistance-absent",
+      "special",
+      unguarded.memberId,
+      unguarded.resistedTransitions,
+      "=0 resisted transitions",
+      unguarded.resistedTransitions === 0 ? "pass" : "fail",
+      80,
+    ),
+    gateResult(
+      "representative-light-first-round-terminal-disable",
+      "special",
+      representative.memberId,
+      representative.firstRoundRates.terminalDisableRate,
+      "<0.25 firstRoundTerminalDisableRate",
+      representative.firstRoundRates.terminalDisableRate < 0.25 ? "pass" : "fail",
+      80,
+    ),
+  ];
+}
+
+function expectedSuiteGates(
+  members: readonly FreshHeldoutMemberAggregate[],
+): FreshHeldoutGateResult[] {
+  const hardMembers = members.slice(0, 3);
+  const disabled = hardMembers.reduce(
+    (sum, member) => sum + member.lifecycle.totalDisabledTransitions,
+    0,
+  );
+  const componentCounts = {
+    mobility: hardMembers.reduce(
+      (sum, member) => sum + member.componentDisableCounts.mobility,
+      0,
+    ),
+    weapon: hardMembers.reduce(
+      (sum, member) => sum + member.componentDisableCounts.weapon,
+      0,
+    ),
+    utility: hardMembers.reduce(
+      (sum, member) => sum + member.componentDisableCounts.utility,
+      0,
+    ),
+  };
+  const maxShare =
+    disabled > 0 ? Math.max(...Object.values(componentCounts)) / disabled : 0;
+  return [
+    gateResult(
+      "damaged-to-disabled-positive",
+      "suite",
+      null,
+      disabled,
+      ">0 damaged-to-disabled transitions across hard members",
+      disabled > 0 ? "pass" : "fail",
+      240,
+    ),
+    gateResult(
+      "component-terminal-dominance",
+      "suite",
+      null,
+      maxShare,
+      "denominator <10 not-applicable; denominator >=10 and max category share <=0.70 pass; otherwise fail",
+      disabled < 10 ? "not-applicable" : maxShare <= 0.7 ? "pass" : "fail",
+      disabled,
+    ),
+  ];
+}
+
+function validateStage2(
+  value: unknown,
+  members: readonly FreshHeldoutMemberAggregate[],
+): void {
   const stage2 = assertRecord(value, "Stage 2 aggregate");
   assertExactKeys(stage2, STAGE2_KEYS, "Stage 2 aggregate");
   if (!(stage2.qualification === "pass" || stage2.qualification === "fail")) {
@@ -2213,52 +2459,27 @@ function validateStage2(value: unknown): void {
   ) {
     throw new Error("Stage 2 gate counts are invalid");
   }
-  const expectedHardIds = MEMBER_BINDINGS.slice(0, 3).flatMap(() => [
-    "qualifying-hits-positive",
-    "healthy-to-damaged-positive",
-    "first-round-immobilisation",
-    "terminal-disable-incidence",
-    "valid-lifecycle-transitions",
-    "qualification-factual-completeness",
-    "guard-event-semantics",
-    "non-qualifying-selection",
-    "damaged-mobility-does-not-end",
-    "disabled-mobility-ends",
-  ]);
-  for (let index = 0; index < hard.length; index++) {
-    validateGate(hard[index], "hard-member");
-    const expectedMember = MEMBER_BINDINGS[Math.floor(index / 10)]!;
-    if (
-      hard[index].gateId !== expectedHardIds[index] ||
-      hard[index].memberId !== expectedMember.memberId
-    ) {
-      throw new Error("Stage 2 hard-member gate order is invalid");
-    }
+  for (const gate of hard) validateGate(gate, "hard-member");
+  for (const gate of special) validateGate(gate, "special");
+  for (const gate of suite) validateGate(gate, "suite");
+  const expectedHard = members
+    .slice(0, 3)
+    .flatMap((member) =>
+      expectedHardMemberGates(
+        member.memberId,
+        factsFromMember(member as unknown as JsonRecord),
+      ),
+    );
+  const expectedSpecial = expectedSpecialGates(members);
+  const expectedSuite = expectedSuiteGates(members);
+  if (
+    !equalCanonical(hard, expectedHard) ||
+    !equalCanonical(special, expectedSpecial) ||
+    !equalCanonical(suite, expectedSuite)
+  ) {
+    throw new Error("Stage 2 gate semantics are invalid");
   }
-  const expectedSpecial = [
-    ["guarded-resistance-observable", MEMBER_IDS[0]],
-    ["unguarded-resistance-absent", MEMBER_IDS[1]],
-    ["representative-light-first-round-terminal-disable", MEMBER_IDS[2]],
-  ] as const;
-  for (let index = 0; index < special.length; index++) {
-    validateGate(special[index], "special");
-    if (
-      special[index].gateId !== expectedSpecial[index]![0] ||
-      special[index].memberId !== expectedSpecial[index]![1]
-    ) {
-      throw new Error("Stage 2 special gate order is invalid");
-    }
-  }
-  const expectedSuite = [
-    "damaged-to-disabled-positive",
-    "component-terminal-dominance",
-  ] as const;
-  for (let index = 0; index < suite.length; index++) {
-    validateGate(suite[index], "suite");
-    if (suite[index].gateId !== expectedSuite[index])
-      throw new Error("Stage 2 suite gate order is invalid");
-  }
-  const all = [...hard, ...special, ...suite];
+  const all = [...expectedHard, ...expectedSpecial, ...expectedSuite];
   const computed = all.every((gate) => gate.status === "pass") ? "pass" : "fail";
   if (stage2.qualification !== computed)
     throw new Error("Stage 2 qualification aggregation is invalid");
@@ -2289,11 +2510,70 @@ function validateDiagnosticAggregate(
     diagnostic.finite !== true
   )
     throw new Error("diagnostic aggregate identity or count is invalid");
-  validateAggregateFacts(diagnostic.aggregateFacts);
+  validateAggregateFacts(diagnostic.aggregateFacts, expectedSimulations);
   validateStage3MetricFacts(diagnostic.stage3MetricFacts);
 }
 
-function validateStage3(value: unknown): void {
+function expectedStage3HardSemantics(members: readonly FreshHeldoutMemberAggregate[]): {
+  readonly outcomes: FreshHeldoutAggregateFacts["outcomes"];
+  readonly finishMethods: FreshHeldoutAggregateFacts["finishMethods"];
+  readonly componentDisableCounts: FreshHeldoutAggregateFacts["componentDisableCounts"];
+  readonly terminalDisableDenominator: number;
+  readonly maximumIndividualFinishMethodRate: number;
+} {
+  const hard = members.slice(0, 3);
+  if (hard.length !== 3) throw new Error("Stage 3 hard member set is invalid");
+  const outcomes = {
+    fighterAWins: hard.reduce((sum, member) => sum + member.outcomes.fighterAWins, 0),
+    fighterBWins: hard.reduce((sum, member) => sum + member.outcomes.fighterBWins, 0),
+    draws: hard.reduce((sum, member) => sum + member.outcomes.draws, 0),
+  };
+  const counts = {
+    destructionCount: hard.reduce(
+      (sum, member) => sum + member.finishMethods.destructionCount,
+      0,
+    ),
+    immobilisationCount: hard.reduce(
+      (sum, member) => sum + member.finishMethods.immobilisationCount,
+      0,
+    ),
+    judgesCount: hard.reduce((sum, member) => sum + member.finishMethods.judgesCount, 0),
+  };
+  const finishMethods = {
+    ...counts,
+    destructionRate: counts.destructionCount / FRESH_HELDOUT_HARD_SIMULATIONS,
+    immobilisationRate: counts.immobilisationCount / FRESH_HELDOUT_HARD_SIMULATIONS,
+    judgesRate: counts.judgesCount / FRESH_HELDOUT_HARD_SIMULATIONS,
+  };
+  const componentDisableCounts = {
+    mobility: hard.reduce(
+      (sum, member) => sum + member.componentDisableCounts.mobility,
+      0,
+    ),
+    weapon: hard.reduce((sum, member) => sum + member.componentDisableCounts.weapon, 0),
+    utility: hard.reduce((sum, member) => sum + member.componentDisableCounts.utility, 0),
+  };
+  const terminalDisableDenominator = hard.reduce(
+    (sum, member) => sum + member.lifecycle.totalDisabledTransitions,
+    0,
+  );
+  return {
+    outcomes,
+    finishMethods,
+    componentDisableCounts,
+    terminalDisableDenominator,
+    maximumIndividualFinishMethodRate: Math.max(
+      finishMethods.destructionRate,
+      finishMethods.immobilisationRate,
+      finishMethods.judgesRate,
+    ),
+  };
+}
+
+function validateStage3(
+  value: unknown,
+  members: readonly FreshHeldoutMemberAggregate[],
+): void {
   const stage3 = assertRecord(value, "Stage 3 aggregate");
   assertExactKeys(stage3, STAGE3_KEYS, "Stage 3 aggregate");
   if (
@@ -2336,6 +2616,7 @@ function validateStage3(value: unknown): void {
     )
       throw new Error("Stage 3 comparison status is invalid");
   }
+  const hard = expectedStage3HardSemantics(members);
   const dominance = assertRecord(stage3.componentDominance, "component dominance");
   assertExactKeys(
     dominance,
@@ -2360,6 +2641,104 @@ function validateStage3(value: unknown): void {
     validateCount(dominance[key], `component dominance ${key}`);
   for (const key of ["mobilityShare", "weaponShare", "utilityShare", "maxCategoryShare"])
     validateNumber(dominance[key], `component dominance ${key}`, 0, 1);
+  const terminalDisableDenominator = hard.terminalDisableDenominator;
+  const expectedDominance = {
+    terminalDisableDenominator,
+    mobilityCount: hard.componentDisableCounts.mobility,
+    weaponCount: hard.componentDisableCounts.weapon,
+    utilityCount: hard.componentDisableCounts.utility,
+    mobilityShare:
+      terminalDisableDenominator > 0
+        ? hard.componentDisableCounts.mobility / terminalDisableDenominator
+        : 0,
+    weaponShare:
+      terminalDisableDenominator > 0
+        ? hard.componentDisableCounts.weapon / terminalDisableDenominator
+        : 0,
+    utilityShare:
+      terminalDisableDenominator > 0
+        ? hard.componentDisableCounts.utility / terminalDisableDenominator
+        : 0,
+    maxCategoryShare:
+      terminalDisableDenominator > 0
+        ? Math.max(...Object.values(hard.componentDisableCounts)) /
+          terminalDisableDenominator
+        : 0,
+  };
+  if (!equalCanonical(dominance, expectedDominance))
+    throw new Error("Stage 3 component dominance semantics are invalid");
+  const actualComparisons = stage3.comparisons as readonly FreshHeldoutStage3Comparison[];
+  const expectedComparisons: FreshHeldoutStage3Comparison[] = [
+    comparison(
+      "drawRate",
+      hard.outcomes.draws / FRESH_HELDOUT_HARD_SIMULATIONS,
+      240,
+      "<=0.10",
+      hard.outcomes.draws / FRESH_HELDOUT_HARD_SIMULATIONS <= 0.1
+        ? "pass"
+        : "out-of-range",
+    ),
+    comparison(
+      "destructionRate",
+      hard.finishMethods.destructionRate,
+      240,
+      ">=0.10",
+      hard.finishMethods.destructionRate >= 0.1 ? "pass" : "out-of-range",
+    ),
+    comparison(
+      "immobilisationRate",
+      hard.finishMethods.immobilisationRate,
+      240,
+      ">=0.40 and <=0.75",
+      hard.finishMethods.immobilisationRate >= 0.4 &&
+        hard.finishMethods.immobilisationRate <= 0.75
+        ? "pass"
+        : "out-of-range",
+    ),
+    comparison(
+      "judgesRate",
+      hard.finishMethods.judgesRate,
+      240,
+      "<0.45",
+      hard.finishMethods.judgesRate < 0.45 ? "pass" : "out-of-range",
+    ),
+    comparison(
+      "maximumIndividualFinishMethodRate",
+      hard.maximumIndividualFinishMethodRate,
+      240,
+      "<0.85",
+      hard.maximumIndividualFinishMethodRate < 0.85 ? "pass" : "out-of-range",
+    ),
+    comparison(
+      "averageRounds",
+      actualComparisons[5]!.observed,
+      240,
+      ">=4.0 and <=12.0 inclusive",
+      actualComparisons[5]!.observed >= 4 && actualComparisons[5]!.observed <= 12
+        ? "pass"
+        : "out-of-range",
+    ),
+    comparison(
+      "roundCapIncidence",
+      actualComparisons[6]!.observed,
+      240,
+      "<=0.10",
+      actualComparisons[6]!.observed <= 0.1 ? "pass" : "out-of-range",
+    ),
+    comparison(
+      "componentDominance",
+      expectedDominance.maxCategoryShare,
+      terminalDisableDenominator,
+      "<=0.70 when terminal-disable denominator >=10; otherwise not-applicable",
+      terminalDisableDenominator < 10
+        ? "not-applicable"
+        : expectedDominance.maxCategoryShare <= 0.7
+          ? "pass"
+          : "out-of-range",
+    ),
+  ];
+  if (!equalCanonical(actualComparisons, expectedComparisons))
+    throw new Error("Stage 3 comparison semantics are invalid");
   const finalIntegrity = assertRecord(stage3.finalIntegrity, "final integrity");
   assertExactKeys(
     finalIntegrity,
@@ -2410,7 +2789,7 @@ function validateStage3(value: unknown): void {
     );
     if (side.simulations !== 80 || side.finite !== true)
       throw new Error("asymmetric side is invalid");
-    validateAggregateFacts(side.aggregateFacts);
+    validateAggregateFacts(side.aggregateFacts, 80);
     validateStage3MetricFacts(side.stage3MetricFacts);
   }
 }
@@ -2507,16 +2886,14 @@ export function validateFreshHeldoutCompleteResult(
     validateExecutionAggregate(value.execution);
     if (!Array.isArray(value.members) || value.members.length !== 5)
       throw new Error("complete member array is invalid");
+    const typedMembers = value.members as readonly FreshHeldoutMemberAggregate[];
     for (let index = 0; index < 5; index++)
       validateMemberAggregate(value.members[index], index);
-    validateStage2(value.stage2);
-    validateStage3(value.stage3);
+    validateStage2(value.stage2, typedMembers);
+    validateStage3(value.stage3, typedMembers);
     if (value.result !== "PASS" && value.result !== "FAIL")
       throw new Error("complete result class is invalid");
-    if (
-      !Array.isArray(value.nonPassingStage2GateIds) ||
-      new Set(value.nonPassingStage2GateIds).size !== value.nonPassingStage2GateIds.length
-    )
+    if (!Array.isArray(value.nonPassingStage2GateIds))
       throw new Error("non-passing Stage 2 IDs are invalid");
     const allGates = [
       ...(value.stage2 as FreshHeldoutStage2Aggregate).hardMemberGates,

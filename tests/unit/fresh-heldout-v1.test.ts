@@ -27,11 +27,15 @@ import {
   validateFreshHeldoutIndeterminateResult,
   validateFreshHeldoutPublicPreflight,
   type FreshHeldoutCustodyAggregate,
+  type FreshHeldoutCompleteResult,
   type FreshHeldoutExecutionProgress,
   type FreshHeldoutMemberExecutionInput,
   type FreshHeldoutPublicPreflightInput,
 } from "../../src/bench/fresh-heldout-v1.js";
-import { createFreshHeldoutConfirmationSession } from "../../src/bench/run-fresh-heldout-v1.js";
+import {
+  assertFreshHeldoutPrivateSeedPartition,
+  createFreshHeldoutConfirmationSession,
+} from "../../src/bench/run-fresh-heldout-v1.js";
 import { loadLifecycleFixtureSuite } from "../../src/bench/lifecycle-fixture-schema.js";
 import type { LifecycleAudit } from "../../src/bench/lifecycle-suite.types.js";
 import {
@@ -184,7 +188,14 @@ function syntheticMatch(
   };
 }
 
-function syntheticMember(memberId: string): FreshHeldoutMemberExecutionInput {
+interface SyntheticOptions {
+  readonly hardDisabledCount?: number;
+}
+
+function syntheticMember(
+  memberId: string,
+  options: SyntheticOptions = {},
+): FreshHeldoutMemberExecutionInput {
   const member = V2_SUITE_BINDING.members.find(
     (candidate) => candidate.memberId === memberId,
   )!;
@@ -195,8 +206,9 @@ function syntheticMember(memberId: string): FreshHeldoutMemberExecutionInput {
       syntheticMatch(
         seed,
         false,
-        index < 4 && member.classification === "hard-acceptance"
-          ? (["mobility", "weapon", "utility", "mobility"] as const)[index]
+        index < (options.hardDisabledCount ?? 4) &&
+          member.classification === "hard-acceptance"
+          ? (["mobility", "weapon", "utility", "mobility"] as const)[index % 4]
           : null,
         memberId === "bulwark-guarded-mirror" && index === 0,
       ),
@@ -220,8 +232,12 @@ function syntheticMember(memberId: string): FreshHeldoutMemberExecutionInput {
   };
 }
 
-function syntheticExecutions(): FreshHeldoutMemberExecutionInput[] {
-  return V2_SUITE_BINDING.members.map((member) => syntheticMember(member.memberId));
+function syntheticExecutions(
+  options: SyntheticOptions = {},
+): FreshHeldoutMemberExecutionInput[] {
+  return V2_SUITE_BINDING.members.map((member) =>
+    syntheticMember(member.memberId, options),
+  );
 }
 
 function mockPrivatePartition(): { readonly orderedSeeds: readonly number[] } {
@@ -251,6 +267,28 @@ function unrecoverableProgress(): FreshHeldoutExecutionProgress {
   };
 }
 
+function recomputeReportChecksum(
+  report: FreshHeldoutCompleteResult,
+): FreshHeldoutCompleteResult {
+  const copy = structuredClone(report) as unknown as Record<string, unknown>;
+  delete copy.reportChecksum;
+  copy.reportChecksum = createHash("sha256")
+    .update(canonicalStringify(copy))
+    .digest("hex")
+    .slice(0, 16);
+  return copy as unknown as FreshHeldoutCompleteResult;
+}
+
+function expectInvalidMutation(
+  report: FreshHeldoutCompleteResult,
+  mutate: (copy: Record<string, unknown>) => void,
+): void {
+  const copy = structuredClone(report) as unknown as Record<string, unknown>;
+  mutate(copy);
+  const mutated = recomputeReportChecksum(copy as unknown as FreshHeldoutCompleteResult);
+  expect(validateFreshHeldoutCompleteResult(mutated).status).toBe("invalid");
+}
+
 describe("fresh-heldout confirmation executor", () => {
   it("accepts only the exact public preflight binding and validates its result", () => {
     expect(FRESH_HELDOUT_EXECUTOR_CHECKSUM).toBe("b16c8a2955c57718");
@@ -274,6 +312,93 @@ describe("fresh-heldout confirmation executor", () => {
     });
   });
 
+  it("reports every public preflight rejection class without releasing private input", () => {
+    const cases: Array<{
+      readonly code: string;
+      readonly input: FreshHeldoutPublicPreflightInput;
+    }> = [
+      {
+        code: "CONTRACT_IDENTITY_MISMATCH",
+        input: {
+          ...preflightInput(),
+          confirmationContract: {
+            ...preflightInput().confirmationContract,
+            id: "wrong-contract",
+          },
+        },
+      },
+      {
+        code: "CANDIDATE_IDENTITY_MISMATCH",
+        input: {
+          ...preflightInput(),
+          candidate: { id: "wrong-candidate", checksum: V2_CANDIDATE_CONFIG_CHECKSUM },
+        },
+      },
+      {
+        code: "DEVELOPMENT_EVIDENCE_MISMATCH",
+        input: {
+          ...preflightInput(),
+          d87: { ...preflightInput().d87, reportChecksum: "0000000000000000" },
+        },
+      },
+      {
+        code: "FIXTURE_RUNTIME_MISMATCH",
+        input: {
+          ...preflightInput(),
+          runtime: { ...preflightInput().runtime, simulatorVersion: "wrong" },
+        },
+      },
+      {
+        code: "EXECUTOR_FREEZE_MISMATCH",
+        input: {
+          ...preflightInput(),
+          executor: { ...preflightInput().executor, checksum: "0000000000000000" },
+        },
+      },
+      {
+        code: "CUSTODIAN_METADATA_INVALID",
+        input: {
+          ...preflightInput(),
+          custody: { ...mockCustody, bankId: "" },
+        },
+      },
+      {
+        code: "COMMITMENT_METADATA_INVALID",
+        input: {
+          ...preflightInput(),
+          custody: { ...mockCustody, orderedPayloadCommitment: "" },
+        },
+      },
+      {
+        code: "ATTESTATION_NOT_ACCEPTED",
+        input: {
+          ...preflightInput(),
+          custody: { ...mockCustody, custodianAttestationStatus: "pending" },
+        },
+      },
+      {
+        code: "TOPOLOGY_BINDING_MISMATCH",
+        input: {
+          ...preflightInput(),
+          topology: { ...preflightInput().topology, expectedTotalSimulations: 479 },
+        },
+      },
+      {
+        code: "SCHEMA_VERSION_UNSUPPORTED",
+        input: { ...preflightInput(), schemaVersion: "2" },
+      },
+    ];
+    for (const testCase of cases) {
+      const rejected = runFreshHeldoutPublicPreflight(testCase.input);
+      expect(rejected.status).toBe(FRESH_HELDOUT_PREFLIGHT_REJECTED);
+      expect(rejected.reasonCodes).toContain(testCase.code);
+      expect(validateFreshHeldoutPublicPreflight(rejected)).toEqual({
+        status: "valid",
+        errors: [],
+      });
+    }
+  });
+
   it("builds and validates a complete synthetic aggregate without retaining per-match data", () => {
     const result = buildFreshHeldoutCompleteResult({
       preflightInput: preflightInput(),
@@ -281,6 +406,11 @@ describe("fresh-heldout confirmation executor", () => {
     });
     expect(result.resultKind).toBe("COMPLETE_CONFIRMATION_RESULT");
     expect(result.result).toBe("PASS");
+    expect(
+      result.stage3.comparisons.some(
+        (comparison) => comparison.status === "out-of-range",
+      ),
+    ).toBe(true);
     expect(result.execution.actualTotalSimulations).toBe(480);
     expect(result.execution.actualHardSimulations).toBe(240);
     expect(result.execution.actualAsymmetricForward).toBe(80);
@@ -306,6 +436,106 @@ describe("fresh-heldout confirmation executor", () => {
     expect(JSON.stringify(result)).not.toContain('"matches"');
   });
 
+  it("classifies threshold failures and the below-ten dominance denominator without changing validator semantics", () => {
+    const thresholdFailure = buildFreshHeldoutCompleteResult({
+      preflightInput: preflightInput(),
+      executions: syntheticExecutions({ hardDisabledCount: 80 }),
+    });
+    expect(thresholdFailure.result).toBe("FAIL");
+    expect(thresholdFailure.nonPassingStage2GateIds.length).toBeGreaterThan(0);
+    expect(validateFreshHeldoutCompleteResult(thresholdFailure)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+
+    const notApplicableFailure = buildFreshHeldoutCompleteResult({
+      preflightInput: preflightInput(),
+      executions: syntheticExecutions({ hardDisabledCount: 1 }),
+    });
+    expect(notApplicableFailure.result).toBe("FAIL");
+    expect(notApplicableFailure.stage2.suiteGates[1]!.status).toBe("not-applicable");
+    expect(validateFreshHeldoutCompleteResult(notApplicableFailure)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+  });
+
+  it("rejects checksum-recomputed reports with mutated semantic facts, gates, rates or diagnostics", () => {
+    const report = buildFreshHeldoutCompleteResult({
+      preflightInput: preflightInput(),
+      executions: syntheticExecutions(),
+    });
+    const mutations: Array<(copy: Record<string, unknown>) => void> = [
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const hard = stage2.hardMemberGates as Array<Record<string, unknown>>;
+        hard[0]!.observed = (hard[0]!.observed as number) + 1;
+      },
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const hard = stage2.hardMemberGates as Array<Record<string, unknown>>;
+        hard[0]!.status = "fail";
+      },
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const hard = stage2.hardMemberGates as Array<Record<string, unknown>>;
+        hard[0]!.expectedRule = "wrong rule";
+      },
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const hard = stage2.hardMemberGates as Array<Record<string, unknown>>;
+        hard[0]!.denominator = 79;
+      },
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const special = stage2.specialGates as Array<Record<string, unknown>>;
+        special[0]!.observed = (special[0]!.observed as number) + 1;
+      },
+      (copy) => {
+        const stage3 = copy.stage3 as Record<string, unknown>;
+        const dominance = stage3.componentDominance as Record<string, unknown>;
+        dominance.mobilityCount = (dominance.mobilityCount as number) + 1;
+      },
+      (copy) => {
+        const stage2 = copy.stage2 as Record<string, unknown>;
+        const suite = stage2.suiteGates as Array<Record<string, unknown>>;
+        suite[1]!.observed = (suite[1]!.observed as number) + 0.01;
+      },
+      (copy) => {
+        const members = copy.members as Array<Record<string, unknown>>;
+        const outcomes = members[0]!.outcomes as Record<string, unknown>;
+        outcomes.fighterAWins = (outcomes.fighterAWins as number) + 1;
+      },
+      (copy) => {
+        const members = copy.members as Array<Record<string, unknown>>;
+        const finish = members[0]!.finishMethods as Record<string, unknown>;
+        finish.destructionRate = (finish.destructionRate as number) + 0.01;
+      },
+      (copy) => {
+        const stage3 = copy.stage3 as Record<string, unknown>;
+        const comparisons = stage3.comparisons as Array<Record<string, unknown>>;
+        comparisons[1]!.observed = (comparisons[1]!.observed as number) + 0.01;
+      },
+      (copy) => {
+        const stage3 = copy.stage3 as Record<string, unknown>;
+        const comparisons = stage3.comparisons as Array<Record<string, unknown>>;
+        comparisons[1]!.status = "out-of-range";
+      },
+      (copy) => {
+        const stage3 = copy.stage3 as Record<string, unknown>;
+        const glass = stage3.glassDiagnostic as Record<string, unknown>;
+        const facts = glass.aggregateFacts as Record<string, unknown>;
+        const outcomes = facts.outcomes as Record<string, unknown>;
+        outcomes.fighterAWins = (outcomes.fighterAWins as number) + 1;
+      },
+      (copy) => {
+        const stage3 = copy.stage3 as Record<string, unknown>;
+        delete stage3.componentDominance;
+      },
+    ];
+    for (const mutate of mutations) expectInvalidMutation(report, mutate);
+  });
+
   it("builds a strict indeterminate report with unrecoverable progress and no combat aggregates", () => {
     const result = buildFreshHeldoutIndeterminateResult({
       preflightInput: preflightInput(),
@@ -323,6 +553,85 @@ describe("fresh-heldout confirmation executor", () => {
     expect(JSON.stringify(result)).not.toContain('"stage2"');
     expect(JSON.stringify(result)).not.toContain('"stage3"');
     expect(JSON.stringify(result)).not.toContain('"orderedSeeds"');
+  });
+
+  it("rejects indeterminate reason/progress mutations and private-field firewall violations", () => {
+    const result = buildFreshHeldoutIndeterminateResult({
+      preflightInput: preflightInput(),
+      executionProgress: unrecoverableProgress(),
+      reasonCodes: ["INCOMPLETE_EXECUTION", "INFRASTRUCTURE_RUNTIME_FAILURE"],
+    });
+    const duplicateReason = structuredClone(result) as unknown as Record<string, unknown>;
+    duplicateReason.indeterminateReasonCodes = [
+      "INCOMPLETE_EXECUTION",
+      "INCOMPLETE_EXECUTION",
+    ];
+    expect(validateFreshHeldoutIndeterminateResult(duplicateReason).status).toBe(
+      "invalid",
+    );
+
+    const partialProgress = structuredClone(result) as unknown as Record<string, unknown>;
+    const progress = partialProgress.executionProgress as Record<string, unknown>;
+    progress.actualTotalSimulations = 1;
+    expect(validateFreshHeldoutIndeterminateResult(partialProgress).status).toBe(
+      "invalid",
+    );
+
+    const forbiddenField = structuredClone(result) as unknown as Record<string, unknown>;
+    forbiddenField.debug = { seed: 1 };
+    expect(validateFreshHeldoutIndeterminateResult(forbiddenField).status).toBe(
+      "invalid",
+    );
+  });
+
+  it("accepts only the exact private partition topology and never includes seed values in validation errors", () => {
+    expect(() =>
+      assertFreshHeldoutPrivateSeedPartition(mockPrivatePartition()),
+    ).not.toThrow();
+    const cases: Array<{ readonly value: unknown; readonly forbidden: string }> = [
+      { value: { orderedSeeds: [1] }, forbidden: "1" },
+      {
+        value: {
+          orderedSeeds: [...Array.from({ length: 79 }, (_, index) => index + 1), 79],
+        },
+        forbidden: "79",
+      },
+      {
+        value: {
+          orderedSeeds: [0, ...Array.from({ length: 79 }, (_, index) => index + 1)],
+        },
+        forbidden: "0",
+      },
+      {
+        value: {
+          orderedSeeds: [-1, ...Array.from({ length: 79 }, (_, index) => index + 2)],
+        },
+        forbidden: "-1",
+      },
+      {
+        value: {
+          orderedSeeds: [1.5, ...Array.from({ length: 79 }, (_, index) => index + 2)],
+        },
+        forbidden: "1.5",
+      },
+      {
+        value: {
+          orderedSeeds: [
+            ...Array.from({ length: 79 }, (_, index) => index + 1),
+            Number.MAX_SAFE_INTEGER + 1,
+          ],
+        },
+        forbidden: String(Number.MAX_SAFE_INTEGER + 1),
+      },
+    ];
+    for (const testCase of cases) {
+      expect(() => assertFreshHeldoutPrivateSeedPartition(testCase.value)).toThrow();
+      try {
+        assertFreshHeldoutPrivateSeedPartition(testCase.value);
+      } catch (error) {
+        expect(String(error)).not.toContain(testCase.forbidden);
+      }
+    }
   });
 
   it("spends a session exactly once and executes only through the injected mock callback", () => {
@@ -364,8 +673,126 @@ describe("fresh-heldout confirmation executor", () => {
     const result = session.run({ orderedSeeds: [1] });
     expect(result.resultKind).toBe("INDETERMINATE_CONFIRMATION_RESULT");
     expect(result.indeterminateReasonCodes).toContain("INCOMPLETE_EXECUTION");
+    expect(result.indeterminateReasonCodes).toContain(
+      "CUSTODY_COMMITMENT_ENVELOPE_VERIFICATION_FAILURE",
+    );
+    expect(result.executionProgress.progressCountsRecoverable).toBe(false);
+    expect(result.executionProgress.actualTotalSimulations).toBeNull();
     expect(callbackCount).toBe(0);
     expect(() => session.run(mockPrivatePartition())).toThrow("already spent");
+  });
+
+  it("distinguishes before-callback, inside-callback and after-callback failures", () => {
+    const beforeCallback = createFreshHeldoutConfirmationSession(preflightInput(), {
+      dependencies: {
+        loadSuite: () => {
+          throw new Error("suite failed before callback");
+        },
+      },
+    }).run(mockPrivatePartition());
+    expect(beforeCallback.executionProgress.progressCountsRecoverable).toBe(true);
+    expect(beforeCallback.executionProgress.actualTotalSimulations).toBe(0);
+    expect(validateFreshHeldoutIndeterminateResult(beforeCallback)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+
+    let insideCount = 0;
+    const insideCallback = createFreshHeldoutConfirmationSession(preflightInput(), {
+      dependencies: {
+        loadSuite: (path) => loadLifecycleFixtureSuite(path),
+        executeMember: () => {
+          insideCount += 1;
+          throw new Error("opaque callback failure seed 987654321");
+        },
+      },
+    }).run(mockPrivatePartition());
+    expect(insideCount).toBe(1);
+    expect(insideCallback.executionProgress.progressCountsRecoverable).toBe(false);
+    expect(insideCallback.executionProgress.actualTotalSimulations).toBeNull();
+    expect(insideCallback.indeterminateReasonCodes).toEqual([
+      "INCOMPLETE_EXECUTION",
+      "INFRASTRUCTURE_RUNTIME_FAILURE",
+    ]);
+    expect(JSON.stringify(insideCallback)).not.toContain("987654321");
+    expect(validateFreshHeldoutIndeterminateResult(insideCallback)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+
+    let priorCount = 0;
+    const afterPriorCallback = createFreshHeldoutConfirmationSession(preflightInput(), {
+      dependencies: {
+        loadSuite: (path) => loadLifecycleFixtureSuite(path),
+        executeMember: (context) => {
+          priorCount += 1;
+          if (priorCount === 2) throw new Error("second callback failure");
+          return syntheticMember(context.member.memberId);
+        },
+      },
+    }).run(mockPrivatePartition());
+    expect(priorCount).toBe(2);
+    expect(afterPriorCallback.executionProgress.progressCountsRecoverable).toBe(false);
+    expect(afterPriorCallback.executionProgress.actualTotalSimulations).toBeNull();
+    expect(
+      afterPriorCallback.executionProgress.memberProgress.every(
+        (member) => member.actualCompletedSimulations === null,
+      ),
+    ).toBe(true);
+    expect(validateFreshHeldoutIndeterminateResult(afterPriorCallback)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+
+    let suite: ReturnType<typeof loadLifecycleFixtureSuite> | undefined;
+    const beforeNextCallback = createFreshHeldoutConfirmationSession(preflightInput(), {
+      dependencies: {
+        loadSuite: (path) => {
+          suite = loadLifecycleFixtureSuite(path);
+          return suite;
+        },
+        executeMember: (context) => {
+          const execution = syntheticMember(context.member.memberId);
+          if (context.member.memberId === V2_SUITE_BINDING.members[0]!.memberId) {
+            (suite!.fixtures as unknown as Array<unknown>).splice(1, 1);
+          }
+          return execution;
+        },
+      },
+    }).run(mockPrivatePartition());
+    expect(beforeNextCallback.executionProgress.progressCountsRecoverable).toBe(true);
+    expect(beforeNextCallback.executionProgress.actualTotalSimulations).toBe(80);
+    expect(validateFreshHeldoutIndeterminateResult(beforeNextCallback)).toEqual({
+      status: "valid",
+      errors: [],
+    });
+
+    const malformedAfterAllCallbacks = createFreshHeldoutConfirmationSession(
+      preflightInput(),
+      {
+        dependencies: {
+          loadSuite: (path) => loadLifecycleFixtureSuite(path),
+          executeMember: (context) => {
+            const execution = syntheticMember(context.member.memberId);
+            if (context.member.memberId === V2_SUITE_BINDING.members[4]!.memberId) {
+              return { ...execution, matches: [] };
+            }
+            return execution;
+          },
+        },
+      },
+    ).run(mockPrivatePartition());
+    expect(malformedAfterAllCallbacks.executionProgress.progressCountsRecoverable).toBe(
+      true,
+    );
+    expect(malformedAfterAllCallbacks.executionProgress.actualTotalSimulations).toBe(480);
+    expect(malformedAfterAllCallbacks.indeterminateReasonCodes).toContain(
+      "MALFORMED_AGGREGATE_RESULT",
+    );
+    expect(validateFreshHeldoutIndeterminateResult(malformedAfterAllCallbacks)).toEqual({
+      status: "valid",
+      errors: [],
+    });
   });
 
   it("keeps the fresh executor free of historical development-seed loading", () => {
@@ -373,8 +800,35 @@ describe("fresh-heldout confirmation executor", () => {
       new URL("../../src/bench/run-fresh-heldout-v1.ts", import.meta.url),
       "utf8",
     );
+    const executorSource = readFileSync(
+      new URL("../../src/bench/fresh-heldout-v1.ts", import.meta.url),
+      "utf8",
+    );
+    const indexSource = readFileSync(
+      new URL("../../src/bench/index.ts", import.meta.url),
+      "utf8",
+    );
+    expect(runnerSource).not.toContain("runFreshHeldoutConfirmation");
+    expect(indexSource).not.toContain("runFreshHeldoutConfirmation");
     expect(runnerSource).not.toContain("loadV2DevelopmentSeeds(");
+    expect(runnerSource).not.toContain("createV2DevelopmentOnlySeedBank");
+    expect(runnerSource).not.toContain("benchmark-100-v1.json");
     expect(runnerSource).not.toContain("process.env");
     expect(runnerSource).not.toContain("randomBytes");
+    expect(runnerSource).not.toContain("randomInt");
+    expect(runnerSource).not.toContain("hmacSecret");
+    expect(runnerSource).not.toContain("writeFile");
+    expect(runnerSource).not.toContain("appendFile");
+    expect(runnerSource).not.toContain("fetch(");
+    expect(runnerSource).not.toContain("https://");
+    expect(executorSource).not.toContain("loadV2DevelopmentSeeds(");
+    expect(executorSource).not.toContain("createV2DevelopmentOnlySeedBank");
+    expect(executorSource).not.toContain("process.env");
+    expect(executorSource).not.toContain("randomBytes");
+    expect(executorSource).not.toContain("randomInt");
+    expect(executorSource).not.toContain("writeFile");
+    expect(executorSource).not.toContain("appendFile");
+    expect(executorSource).not.toContain("fetch(");
+    expect(executorSource).not.toContain("https://");
   });
 });

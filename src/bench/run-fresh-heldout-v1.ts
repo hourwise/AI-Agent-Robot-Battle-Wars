@@ -64,9 +64,6 @@ export interface FreshHeldoutConfirmationSession {
   run(privatePartition: unknown): FreshHeldoutConfirmationResult;
 }
 
-export type FreshHeldoutRunOutcome =
-  FreshHeldoutPreflightResult | FreshHeldoutConfirmationResult;
-
 export const FRESH_HELDOUT_LIFECYCLE_SUITE_PATH =
   "data/bench-fixtures/component-lifecycle-v1/suite.json";
 
@@ -250,6 +247,14 @@ function failureReason(error: unknown): FreshHeldoutIndeterminateReasonCode {
   return "INFRASTRUCTURE_RUNTIME_FAILURE";
 }
 
+type ExecutionPhase = "before-callback" | "inside-callback" | "after-callback";
+
+class FreshHeldoutCallbackFailure extends Error {
+  public constructor(public readonly reasonCode: FreshHeldoutIndeterminateReasonCode) {
+    super("fresh-heldout execution callback failed");
+  }
+}
+
 class FreshHeldoutSession implements FreshHeldoutConfirmationSession {
   private spent = false;
 
@@ -273,37 +278,61 @@ class FreshHeldoutSession implements FreshHeldoutConfirmationSession {
       return buildFreshHeldoutIndeterminateResult({
         preflightInput: this.input,
         executionProgress: unrecoverableProgress(),
-        reasonCodes: ["INCOMPLETE_EXECUTION", "INFRASTRUCTURE_RUNTIME_FAILURE"],
+        reasonCodes: [
+          "INCOMPLETE_EXECUTION",
+          "CUSTODY_COMMITMENT_ENVELOPE_VERIFICATION_FAILURE",
+        ],
       });
     }
 
     const completed: FreshHeldoutMemberExecutionInput[] = [];
+    let phase: ExecutionPhase = "before-callback";
     try {
       const suite = this.dependencies.loadSuite(FRESH_HELDOUT_LIFECYCLE_SUITE_PATH);
       assertV2CanonicalSuite(suite);
       const executions = V2_SUITE_BINDING.members.map((member) => {
+        phase = "before-callback";
         const fixture = suite.fixtures.find(
           (candidate) => candidate.fixtureId === member.memberId,
         );
         if (!fixture) throw new Error("fresh-heldout fixture member is missing");
-        const execution = this.dependencies.executeMember({
-          member,
-          fixture,
-          custody: this.input.custody,
-          privateSeedPartition: partition,
-        });
+        phase = "inside-callback";
+        let execution: FreshHeldoutMemberExecutionInput;
+        try {
+          execution = this.dependencies.executeMember({
+            member,
+            fixture,
+            custody: this.input.custody,
+            privateSeedPartition: partition,
+          });
+        } catch (error) {
+          throw new FreshHeldoutCallbackFailure(failureReason(error));
+        }
         completed.push(execution);
+        phase = "after-callback";
         return execution;
       });
+      phase = "after-callback";
       return buildFreshHeldoutCompleteResult({
         preflightInput: this.input,
         executions,
       });
     } catch (error) {
-      const progress =
-        completed.length > 0 ? progressForCompleted(completed) : progressForCompleted([]);
-      const reason = failureReason(error);
-      const reasons: FreshHeldoutIndeterminateReasonCode[] = [reason];
+      const callbackFailure =
+        error instanceof FreshHeldoutCallbackFailure ? error : undefined;
+      const progress = callbackFailure
+        ? unrecoverableProgress()
+        : progressForCompleted(completed);
+      const reason =
+        callbackFailure?.reasonCode ??
+        (phase === "after-callback" &&
+        completed.length === V2_SUITE_BINDING.members.length
+          ? "MALFORMED_AGGREGATE_RESULT"
+          : failureReason(error));
+      const reasons: FreshHeldoutIndeterminateReasonCode[] = [
+        ...(callbackFailure ? ["INCOMPLETE_EXECUTION" as const] : []),
+        reason,
+      ];
       return buildFreshHeldoutIndeterminateResult({
         preflightInput: this.input,
         executionProgress: progress,
@@ -334,14 +363,4 @@ export function createFreshHeldoutConfirmationSession(
     throw new Error("fresh-heldout public preflight rejected before confirmation");
   }
   return createSessionAfterPreflight(preflight, input, options);
-}
-
-export function runFreshHeldoutConfirmation(
-  input: FreshHeldoutPublicPreflightInput,
-  privatePartition: unknown,
-  options: FreshHeldoutExecutionOptions = {},
-): FreshHeldoutRunOutcome {
-  const preflight = runFreshHeldoutPublicPreflight(input);
-  if (preflight.status === FRESH_HELDOUT_PREFLIGHT_REJECTED) return preflight;
-  return createSessionAfterPreflight(preflight, input, options).run(privatePartition);
 }

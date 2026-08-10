@@ -128,7 +128,6 @@ export type {
 export {
   FRESH_HELDOUT_LIFECYCLE_SUITE_PATH,
   createFreshHeldoutConfirmationSession,
-  runFreshHeldoutConfirmation,
   assertFreshHeldoutPrivateSeedPartition,
 } from "./run-fresh-heldout-v1.js";
 export type {
@@ -136,5 +135,4 @@ export type {
   FreshHeldoutExecutionDependencies,
   FreshHeldoutExecutionOptions,
   FreshHeldoutConfirmationSession,
-  FreshHeldoutRunOutcome,
 } from "./run-fresh-heldout-v1.js";
