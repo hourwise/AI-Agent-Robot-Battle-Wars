@@ -216,7 +216,7 @@ and no D31 quantitative held-out, spent held-out/`all`, 0.2D, grid
 readiness/beta, operational or provider evidence was used for candidate tuning
 or qualification conclusions. No candidate was proposed or executed.
 
-### Current 0.2B authority: D81/v2 and the D82-D88 candidate cycle
+### Current 0.2B authority: D81/v2 and the D82-D89 candidate cycle
 
 D81 resolves the D26-D27 and D76 conflict by selecting model B. Milestone
 0.2B is qualification/lifecycle acceptance, not general whole-combat balance
@@ -340,16 +340,19 @@ difference `-0.38333333333333997`) and asymmetric coverage is 80 forward/80
 swapped and pass. These remain authoritative whole-combat objectives and later
 milestone blockers; they do not reverse Stage 2 PASS and are not tuning inputs.
 
-D88 blocks fresh-held-out handoff. ADR-005/D75 and D81/V2 freeze the candidate,
-development gates, Stage 3 categories/threshold comparisons, custody firewall,
-one-time/spent semantics and release principles, but do not freeze the fresh
-confirmation contract's sample size, member/role coverage, held-out
-denominators, exact pass/fail/indeterminate gate set/application, or complete
-released aggregate report schema. The development counts cannot be silently
-reused for held-out confirmation. No held-out bank, bank ID, commitment,
-generation material or custody package exists. The exact corrective task is to
-define and accept that missing fresh-held-out confirmation contract under
-ADR-005/D81 authority, without generating or accessing held-out material.
+D88 blocked fresh-held-out handoff because the confirmation contract was
+incomplete. D89 now accepts
+`component-lifecycle-fresh-heldout-v1` version `1`, checksum
+`4341c50bb8e6e75f`, freezing the 80-seed/480-simulation topology, 240 hard
+denominator, exact V2 Stage 2 gates, Stage 3 diagnostic-only authority,
+PASS/FAIL/INDETERMINATE semantics, aggregate-only release schema,
+HMAC custody binding and confirmation-begin/spent boundary. No held-out bank,
+bank ID, commitment or seed exists; D89 creates no held-out material and does
+not authorize confirmation execution.
+
+The exact next task is to implement and freeze the fresh-held-out confirmation
+executor, preflight, aggregate-only report builder and validator against
+synthetic/mock inputs only, with no fresh bank, held-out material or execution.
 
 ### 0.2E status and current definition
 
@@ -386,15 +389,13 @@ expansion.
 0.2B remains unresolved at the candidate development-qualification and
 evidence boundary. D83 registered the D82-selected S1 proposal, D84 passed
 Stage 1 semantic/unit verification, D85/D86 froze the corrected V2
-evaluation/report harness, and D87 recorded accepted development evidence
-with Stage 2 PASS. D88 blocks fresh-held-out handoff because the authorities do
-not specify the fresh confirmation sample size, member/role coverage,
-denominators, exact pass/fail/indeterminate gates/application, or complete
-released aggregate report schema. The exactly one next task is **define and
-accept that missing fresh-held-out confirmation contract under ADR-005/D81
-authority, without generating or accessing held-out material**. No held-out
-bank or custody package exists; no candidate, protocol implementation,
-fixture, seed or threshold is to be changed by that governance task.
+evaluation/report harness, D87 recorded accepted development evidence with
+Stage 2 PASS, D88 recorded the governance blocker, and D89 accepted the fresh
+held-out confirmation contract v1. No held-out bank or custody commitment
+exists. The exactly one next task is **implement and freeze the fresh-held-out
+confirmation executor, preflight, aggregate-only report builder and validator
+against synthetic/mock inputs only, with no fresh bank, held-out material or
+execution**.
 
 Milestone 0.2D is closed. Any later opponent evaluation, adaptation or broader
 runtime work requires a separately authorised task and must not be inferred

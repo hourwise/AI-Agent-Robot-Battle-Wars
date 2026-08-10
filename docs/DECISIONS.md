@@ -1,5 +1,103 @@
 # Decisions
 
+## D89: Accept fresh held-out confirmation contract v1 (2026-08-10)
+
+D89 resolves the accepted D88 governance blocker through a documentation-only
+contract. It started from exact clean commit
+`bbfa9da0685a68b4bcc4807bf8bc687d2c9ac9b1` on branch
+`agent/0.2b-fresh-heldout-confirmation-contract`. ADR-005/D75 and D81 were
+reconciled with the V2 protocol, D82-D88.1, accepted D87 machine evidence and
+ADR-003 historical seed governance. ADR-003's deterministic `80 development /
+20 held-out` bank is historical, spent and not reused.
+
+The accepted contract is
+`component-lifecycle-fresh-heldout-v1`, version `1`, checksum
+`4341c50bb8e6e75f`. Its canonical checksum input uses the repository's
+recursive sorted-key canonical JSON, preserves array order, excludes its own
+checksum, hashes with SHA-256 and records the first 16 lowercase hexadecimal
+characters. The complete input is recorded in
+`docs/PROTOCOL-0.2B-FRESH-HELDOUT-V1.md` and binds authority, candidate,
+development evidence, fixture/member definitions, fresh partition, custody,
+Stage 2, Stage 3, result semantics, spent boundary, release schema, report
+checksum, attestation and statistical boundaries.
+
+The frozen candidate is
+`component-impact-armour-band-replacement-v1` / `a5bc28b5d95e34c0`, model
+`armour-band-component-impact`, with armour factor `0.20`, minimum impact `0`,
+and bands `17/20`, `15/18`, `13/15`, `12/13`. It binds development authority
+`component-lifecycle-development-v2` v2 / `f92aece1c65d9134`, suite
+`component-lifecycle-v1` / `ffc11deb47e6049f`, simulator `0.2.0`, ruleset
+`0.2.0`, catalogue `1`, D87 commit
+`77090e130f549022d52268b55bcc1218c0c75b01`, D87 report checksum
+`93ec18446d27a13f`, and D87 JSON SHA-256
+`0fef37b75708c9fb204b4557ad6d93962002b4b0c95d22edb71efb109f9951ef`.
+Stage 1 and Stage 2 are PASS. S1 remains dormant and is not the default; C2
+remains the experimental default and AB2 remains frozen/ineligible.
+
+The fresh partition is exactly 80 genuinely fresh seeds, distinct from the
+spent ADR-003 bank. The topology is 80 simulations each for guarded,
+unguarded, representative-light and Glass diagnostic mirrors, plus 80
+forward and the same 80 swapped asymmetric simulations: 480 total and 240
+hard. The same ordered private seed sequence is used across all members and
+the swapped half preserves exact seed alignment.
+
+Fresh confirmation applies exactly the frozen V2 Stage 2 gates: all ten
+per-hard-member lifecycle/qualification gates, guarded resisted transitions
+`>0`, unguarded resisted transitions `=0`, representative-light first-round
+terminal-disable rate `<0.25`, positive hard-suite damaged-to-disabled
+transitions and component dominance with denominator `<10` not-applicable,
+otherwise pass at maximum share `<=0.70` and fail above `0.70`. Member rate
+denominator is 80 and hard pooled denominator is 240. No D87 result is
+substituted.
+
+Stage 3 calculates the frozen hard-only diagnostics: draw `<=0.10`, destruction
+`>=0.10`, immobilisation `>=0.40` and `<=0.75`, judges `<0.45`, maximum
+individual finish-method rate `<0.85`, average rounds `4.0-12.0` inclusive,
+round-cap incidence `<=0.10`, component dominance `<=0.70` at denominator
+`>=10` otherwise not-applicable, finite final-integrity facts and exact 80/80
+asymmetric coverage. Stage 3 is diagnostic/objective only; its statuses do not
+determine fresh confirmation PASS/FAIL. Missing or malformed Stage 3 output is
+indeterminate, while an out-of-range Stage 3 value does not fail a Stage 2
+PASS. D87 Stage 3 observations remain frozen.
+
+The only result classes are PASS, FAIL and INDETERMINATE. PASS requires exact
+identity and custody bindings, complete 480/240 execution and coverage, all
+applicable Stage 2 gates, complete Stage 3 facts and valid integrity. FAIL
+requires valid complete execution with one or more Stage 2 gates failing.
+INDETERMINATE covers incomplete execution, post-begin infrastructure failure,
+identity/provenance or custody failure, missing/malformed facts, report
+integrity failure and count/coverage/order failure; it is not candidate FAIL.
+No result promotes S1, erases D87 Stage 3 blockers, establishes balance or
+begins 0.2E.
+
+The independent custodian must use private high-entropy cryptographically
+secure randomness, exactly 80 unique simulator-valid seed integers, private
+access-controlled custody and HMAC-SHA-256 under a custodian-held secret. The
+bank ID, private schema version, generation-protocol version, HMAC commitment
+and attestation reference remain
+`UNASSIGNED_BY_INDEPENDENT_CUSTODIAN`. No bank, secret, commitment or seed is
+created by D89. The public release is aggregate-only and versioned, containing
+the frozen identities, D87 provenance, bank metadata/commitment, expected and
+actual counts, result class, gate/diagnostic aggregates, integrity and public
+report checksum, with no seeds, ordering, generation inputs, per-seed results,
+per-match records, replay/event detail or reconstructible pairing.
+
+Confirmation begins only when the custodian first releases access to any
+private seed material to the authorised executor after successful public
+preflight. The bank becomes `SPENT` immediately and remains spent after PASS,
+FAIL, INDETERMINATE, crash, partial execution, infrastructure error or report
+failure. There is no retry or reuse. A failure before any private seed release
+does not begin confirmation or spend the bank; later attempts require new
+governance and a new independent bank.
+
+**D89 PASS.** The exact next task is: **implement and freeze the fresh-held-out
+confirmation executor, preflight, aggregate-only report builder and validator
+against synthetic/mock inputs only, with no fresh bank, no held-out material
+and no execution.**
+
+No evaluator, benchmark, lifecycle suite, simulation, held-out, `all`,
+readiness, beta, opponent-suite, provider/grid or 0.2E execution occurred.
+
 ## D87: S1 V2 development evaluation (2026-08-09)
 
 From frozen commit `ec1dc50f457d8e33e7fe5853df7bfb14a72f62b3` on branch
