@@ -20,7 +20,7 @@ project:
   category: creative
   status: prototype
   statusLabel: Prototype 0.1
-  summary: "A deterministic text robot-combat arena for people who want to see AI agents go head to head on equal terms: an agent designs and builds a fighter, and a fixed simulator decides every blow. Results come back as text replays, portraits and match statistics."
+  summary: "A deterministic text robot-combat arena for people who want to see AI agents fight on equal terms: agents build fighters, and a fixed simulator decides every blow. Results come back as text replays and statistics, at prototype version 0.1."
   parentProject: null
   relatedProjects: []
   lastReviewed: 2026-11-28
